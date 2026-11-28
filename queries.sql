@@ -13,7 +13,7 @@ WHERE national_id IN ('9001150001', '8804220002', '9211300004', '8307190005');
 SELECT * FROM v_public_donation_status
 WHERE public_access_code = 'NCTH-9912-AX71-883K';
 
--- 4. Components expiring within the next 10 days (SQLite syntax; for PostgreSQL use CURRENT_DATE + INTERVAL '10 days')
+-- 4. Components expiring within the next 10 days (PostgreSQL)
 SELECT
     c.id,
     dn.din_isbt128,
@@ -26,7 +26,7 @@ FROM blood_components c
 JOIN donations dn ON dn.id = c.donation_id
 JOIN blood_centers bc ON bc.id = c.center_id
 WHERE c.status = 'Available'
-  AND c.expires_at <= date('now', '+10 days')
+  AND c.expires_at <= CURRENT_DATE + INTERVAL '10 days'
 ORDER BY c.expires_at ASC;
 
 -- 5. Full Traceability ("vein-to-vein") by ISBT 128 DIN

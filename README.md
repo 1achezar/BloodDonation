@@ -5,7 +5,7 @@
 > **Disclaimer:** The real national blood registry schema is restricted and not publicly available. This project models publicly documented Bulgarian regulations and the international **ISBT 128** standard for educational and prototyping purposes.
 
 ## Features
-- **Relational Database (PostgreSQL & SQLite):** 14 tables covering blood centers, staff, hospitals, donor registry, deferrals, medical screenings, ISBT 128 donations, mandatory lab testing, blood components, hospital requests, dispatches, hemovigilance, SMS notifications, and audit logging.
+- **Relational Database (PostgreSQL 14+):** 14 tables covering blood centers, staff, hospitals, donor registry, deferrals, medical screenings, ISBT 128 donations, mandatory lab testing, blood components, hospital requests, dispatches, hemovigilance, SMS notifications, and audit logging.
 - **Automated Business Rules (PostgreSQL Triggers):**
   - Enforces the mandatory **60-day interval** between whole blood donations and blocks deferred donors.
   - Automatically releases components from quarantine when all infectious markers are negative, or discards units and permanently defers the donor on positive markers.
@@ -27,7 +27,6 @@
 - [styles.css](file:///C:/Users/Lache/.gemini/antigravity/scratch/blood-donation-bg-db/styles.css) — Responsive UI styling
 - [app.js](file:///C:/Users/Lache/.gemini/antigravity/scratch/blood-donation-bg-db/app.js) — Client-side routing, anonymized lookup logic, 60-day calculator, and mock dataset matching `seed.sql`
 - [schema_postgres.sql](file:///C:/Users/Lache/.gemini/antigravity/scratch/blood-donation-bg-db/schema_postgres.sql) — Full PostgreSQL 14+ schema, triggers, and views
-- [schema_sqlite.sql](file:///C:/Users/Lache/.gemini/antigravity/scratch/blood-donation-bg-db/schema_sqlite.sql) — Equivalent SQLite 3 schema
 - [seed.sql](file:///C:/Users/Lache/.gemini/antigravity/scratch/blood-donation-bg-db/seed.sql) — Synthetic sample data
 - [queries.sql](file:///C:/Users/Lache/.gemini/antigravity/scratch/blood-donation-bg-db/queries.sql) — Operational & public portal SQL queries
 
@@ -70,6 +69,3 @@ psql -U postgres -d postgres -c "CREATE DATABASE blood_donation;"
 psql -U postgres -d blood_donation -f schema_postgres.sql
 psql -U postgres -d blood_donation -c "SET search_path TO ncth, public;" -f seed.sql
 ```
-
-### SQLite
-Open `schema_sqlite.sql` followed by `seed.sql` in **DB Browser for SQLite** or **DBeaver**, then run queries from `queries.sql`.

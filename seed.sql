@@ -109,7 +109,7 @@ INSERT INTO dispatches (
 INSERT INTO sms_notifications (donor_id, component_id, phone, message, status, sent_at) VALUES
 (2, 3, '+359888111002', 'Thank you! A blood component from your donation was just used to help a patient.', 'Sent', '2026-11-26 11:31:00');
 
--- 12. Permanent Deferral after positive lab screening (for SQLite compatibility too)
+-- 12. Permanent Deferral after positive lab screening
 INSERT INTO donor_deferrals (donor_id, deferral_type, reason_code, reason, start_date, end_date, physician_id, is_active) VALUES
 (5, 'Permanent', 'INF_HBV', 'Positive HBsAg screening on donation B000326000001', '2026-09-16', NULL, 7, 1);
 
