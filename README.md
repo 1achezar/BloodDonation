@@ -27,6 +27,7 @@
 - [supabase_setup.sql](supabase_setup.sql) — Supabase RLS lockdown, public RPCs, and 60-day reminder function
 - [queries.sql](queries.sql) — Operational & public portal SQL queries
 - [wrangler.toml](wrangler.toml) & [.dev.vars.example](.dev.vars.example) — Cloudflare Pages & local dev configuration
+- [sms-worker/](sms-worker/main.py) — Python + TextBee SMS worker (`main.py`, `database.py`, `notifications.py`, `textbee.py`, `scheduler.py`) for transfusion alerts and 60-day reminders
 
 ## Deploy Full-Stack (Supabase + Cloudflare Pages)
 
@@ -50,6 +51,24 @@
 4. Trigger a redeploy so Pages Functions pick up the environment variables. The site badge will automatically switch from **Local Mock** to **Live Supabase**.
 
 ### 3. Local Offline Preview (No Setup Needed)
+Double-click `index.html` in any browser to test with the built-in mock dataset:
+- `NCTH-9912-AX71-883K` — Available in Blood Bank (`O+` RBC-LR & FFP)
+- `NCTH-7741-KP09-441M` — Transfused (`A-` RBC-LR)
+- `NCTH-5530-MN44-219Q` — Available Apheresis Platelets (`B+`)
+- `NCTH-1102-ZZ99-772P` — Privacy rule example (prompts donor to contact blood center)
+
+### 4. TextBee SMS Worker (Python, No Local Postgres Required)
+The [sms-worker/](sms-worker/main.py) package connects directly to your Supabase RPCs (`claim_pending_sms`, `mark_sms_status`, `run_60day_reminders`) and dispatches SMS messages through your Android phone via [TextBee](https://textbee.dev):
+
+```bash
+cd sms-worker
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env        # Fill SUPABASE_SECRET_KEY & TEXTBEE_API_KEY
+python main.py --once       # Safe test pass (SMS_DRY_RUN=true by default)
+python main.py              # Continuous polling + daily 10:00 AM 60-day check
+```
 Double-click `index.html` in any browser to test with the built-in mock dataset:
 - `NCTH-9912-AX71-883K` — Available in Blood Bank (`O+` RBC-LR & FFP)
 - `NCTH-7741-KP09-441M` — Transfused (`A-` RBC-LR)

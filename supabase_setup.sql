@@ -14,6 +14,16 @@ ALTER TABLE ncth.sms_notifications
 ALTER TABLE ncth.sms_notifications
     ADD COLUMN IF NOT EXISTS cycle_date DATE;
 
+ALTER TABLE ncth.sms_notifications
+    ADD COLUMN IF NOT EXISTS last_error TEXT;
+
+ALTER TABLE ncth.sms_notifications
+    DROP CONSTRAINT IF EXISTS sms_notifications_status_check;
+
+ALTER TABLE ncth.sms_notifications
+    ADD CONSTRAINT sms_notifications_status_check
+    CHECK (status IN ('Pending', 'Processing', 'Sent', 'Failed'));
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sms_60d_cycle
     ON ncth.sms_notifications (donor_id, notification_type, cycle_date)
     WHERE notification_type = 'ELIGIBLE_60D';
@@ -53,7 +63,9 @@ BEGIN
             AND df.is_active = TRUE
             AND (df.end_date IS NULL OR df.end_date >= CURRENT_DATE)
       )
-    ON CONFLICT (donor_id, notification_type, cycle_date) DO NOTHING;
+    ON CONFLICT (donor_id, notification_type, cycle_date)
+    WHERE notification_type = 'ELIGIBLE_60D'
+    DO NOTHING;
 
     GET DIAGNOSTICS v_inserted = ROW_COUNT;
     RETURN v_inserted;
@@ -316,12 +328,70 @@ AS $$
     SELECT ncth.fn_queue_60day_reminders();
 $$;
 
--- Restrict RPC execution: only service_role (Cloudflare Worker) should invoke these directly
+-- 4f. Atomically claim pending SMS notifications for the TextBee worker
+CREATE OR REPLACE FUNCTION public.claim_pending_sms(p_limit INTEGER DEFAULT 10)
+RETURNS TABLE (
+    id INTEGER,
+    phone VARCHAR(25),
+    message TEXT,
+    notification_type VARCHAR(20)
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ncth, public
+AS $$
+BEGIN
+    RETURN QUERY
+    WITH picked AS (
+        SELECT s.id
+        FROM ncth.sms_notifications s
+        WHERE s.status = 'Pending'
+        ORDER BY s.created_at ASC
+        LIMIT GREATEST(1, LEAST(COALESCE(p_limit, 10), 50))
+        FOR UPDATE SKIP LOCKED
+    )
+    UPDATE ncth.sms_notifications s
+    SET status = 'Processing'
+    FROM picked
+    WHERE s.id = picked.id
+    RETURNING s.id, s.phone, s.message, s.notification_type;
+END;
+$$;
+
+-- 4g. Mark an SMS notification as Sent or Failed after TextBee API call
+CREATE OR REPLACE FUNCTION public.mark_sms_status(
+    p_id INTEGER,
+    p_status TEXT,
+    p_error TEXT DEFAULT NULL
+)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ncth, public
+AS $$
+BEGIN
+    IF p_status NOT IN ('Sent', 'Failed', 'Pending') THEN
+        RAISE EXCEPTION 'Invalid SMS status: %', p_status;
+    END IF;
+
+    UPDATE ncth.sms_notifications
+    SET status = p_status,
+        sent_at = CASE WHEN p_status = 'Sent' THEN NOW() ELSE sent_at END,
+        last_error = CASE WHEN p_status = 'Sent' THEN NULL ELSE LEFT(p_error, 500) END
+    WHERE id = p_id;
+
+    RETURN FOUND;
+END;
+$$;
+
+-- Restrict RPC execution: only service_role (Cloudflare Worker / SMS Worker) should invoke these directly
 REVOKE ALL ON FUNCTION public.get_public_inventory() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.check_donation_by_code(TEXT) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.enable_sms_alerts(TEXT, TEXT) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.simulate_component_transfusion(TEXT, INTEGER) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.run_60day_reminders() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.claim_pending_sms(INTEGER) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.mark_sms_status(INTEGER, TEXT, TEXT) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION ncth.fn_queue_60day_reminders() FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION public.get_public_inventory() TO service_role;
@@ -329,4 +399,6 @@ GRANT EXECUTE ON FUNCTION public.check_donation_by_code(TEXT) TO service_role;
 GRANT EXECUTE ON FUNCTION public.enable_sms_alerts(TEXT, TEXT) TO service_role;
 GRANT EXECUTE ON FUNCTION public.simulate_component_transfusion(TEXT, INTEGER) TO service_role;
 GRANT EXECUTE ON FUNCTION public.run_60day_reminders() TO service_role;
+GRANT EXECUTE ON FUNCTION public.claim_pending_sms(INTEGER) TO service_role;
+GRANT EXECUTE ON FUNCTION public.mark_sms_status(INTEGER, TEXT, TEXT) TO service_role;
 GRANT EXECUTE ON FUNCTION ncth.fn_queue_60day_reminders() TO service_role;
