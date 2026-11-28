@@ -23,12 +23,12 @@
 - **ISBT 128** (Donation Identification Number `din_isbt128` & product codes `isbt_product_code`)
 
 ## Project Structure
-- [index.html](file:///C:/Users/Lache/.gemini/antigravity/scratch/blood-donation-bg-db/index.html) — Web portal (Home, Check Donation, Benefits)
-- [styles.css](file:///C:/Users/Lache/.gemini/antigravity/scratch/blood-donation-bg-db/styles.css) — Responsive UI styling
-- [app.js](file:///C:/Users/Lache/.gemini/antigravity/scratch/blood-donation-bg-db/app.js) — Client-side routing, anonymized lookup logic, 60-day calculator, and mock dataset matching `seed.sql`
-- [schema_postgres.sql](file:///C:/Users/Lache/.gemini/antigravity/scratch/blood-donation-bg-db/schema_postgres.sql) — Full PostgreSQL 14+ schema, triggers, and views
-- [seed.sql](file:///C:/Users/Lache/.gemini/antigravity/scratch/blood-donation-bg-db/seed.sql) — Synthetic sample data
-- [queries.sql](file:///C:/Users/Lache/.gemini/antigravity/scratch/blood-donation-bg-db/queries.sql) — Operational & public portal SQL queries
+- [index.html](index.html) — Web portal (Home, Check Donation, Benefits)
+- [styles.css](styles.css) — Responsive UI styling
+- [app.js](app.js) — Client-side routing, anonymized lookup logic, 60-day calculator, and mock dataset matching `seed.sql`
+- [schema_postgres.sql](schema_postgres.sql) — Full PostgreSQL 14+ schema, triggers, and views
+- [seed.sql](seed.sql) — Synthetic sample data
+- [queries.sql](queries.sql) — Operational & public portal SQL queries
 
 ## ER Diagram
 
