@@ -1,0 +1,25 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local SQLite database binaries & temp files
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# Environment & secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Node / Python build artifacts (if added later)
+node_modules/
+__pycache__/
+*.pyc
+.next/
+dist/
