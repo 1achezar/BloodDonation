@@ -1,12 +1,27 @@
 import { callSupabaseRpc } from "./supabase.js";
 
+function getTwilioAuth(env) {
+  const accountSid = env.TWILIO_ACCOUNT_SID?.trim();
+  const fromNumber = env.TWILIO_FROM_NUMBER?.trim();
+  const apiKeySid = env.TWILIO_API_KEY_SID?.trim();
+  const apiKeySecret = env.TWILIO_API_KEY_SECRET?.trim();
+  const authToken = env.TWILIO_AUTH_TOKEN?.trim();
+
+  if (Boolean(apiKeySid) !== Boolean(apiKeySecret)) {
+    throw new Error("Both TWILIO_API_KEY_SID and TWILIO_API_KEY_SECRET must be configured.");
+  }
+
+  if (!accountSid || !fromNumber) return null;
+  if (apiKeySid && apiKeySecret) return { accountSid, fromNumber, username: apiKeySid, password: apiKeySecret };
+  if (authToken) return { accountSid, fromNumber, username: accountSid, password: authToken };
+  return null;
+}
+
 export async function sendViaTwilio(env, recipient, message) {
   const dryRun = env.SMS_DRY_RUN !== "false";
-  const sid = env.TWILIO_ACCOUNT_SID?.trim();
-  const token = env.TWILIO_AUTH_TOKEN?.trim();
-  const fromNumber = env.TWILIO_FROM_NUMBER?.trim();
+  const credentials = getTwilioAuth(env);
 
-  if (dryRun || !sid || !token || !fromNumber) {
+  if (dryRun || !credentials) {
     return {
       dryRun: true,
       recipient,
@@ -14,8 +29,8 @@ export async function sendViaTwilio(env, recipient, message) {
     };
   }
 
-  const endpoint = `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(sid)}/Messages.json`;
-  const auth = btoa(`${sid}:${token}`);
+  const endpoint = `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(credentials.accountSid)}/Messages.json`;
+  const auth = btoa(`${credentials.username}:${credentials.password}`);
 
   const res = await fetch(endpoint, {
     method: "POST",
@@ -25,7 +40,7 @@ export async function sendViaTwilio(env, recipient, message) {
     },
     body: new URLSearchParams({
       To: recipient,
-      From: fromNumber,
+      From: credentials.fromNumber,
       Body: message
     })
   });
@@ -40,11 +55,7 @@ export async function sendViaTwilio(env, recipient, message) {
 
 export async function dispatchPendingSms(env, limit = 10) {
   const dryRun = env.SMS_DRY_RUN !== "false";
-  const hasCreds = Boolean(
-    env.TWILIO_ACCOUNT_SID?.trim() &&
-      env.TWILIO_AUTH_TOKEN?.trim() &&
-      env.TWILIO_FROM_NUMBER?.trim()
-  );
+  const hasCreds = Boolean(getTwilioAuth(env));
 
   if (!hasCreds && !dryRun) {
     return { sent: 0, failed: 0, dryRun: true, skipped: "Twilio credentials not configured" };

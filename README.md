@@ -45,7 +45,7 @@
 2. `wrangler.toml` pre-configures non-secret vars (`SUPABASE_URL`, `ENABLE_DEMO_SIMULATION`, `SMS_DRY_RUN`).
 3. In **Cloudflare → Settings → Variables and secrets**, add as **Secrets**:
    - `SUPABASE_SERVICE_ROLE_KEY` = your Supabase Secret key (`sb_secret_...`)
-   - *(Optional for live SMS)* `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER` from [Twilio Console](https://console.twilio.com) (set `SMS_DRY_RUN = "false"` in `wrangler.toml` when testing with a verified phone number)
+   - *(Optional for live SMS)* `TWILIO_ACCOUNT_SID`, `TWILIO_FROM_NUMBER`, and either `TWILIO_API_KEY_SID` + `TWILIO_API_KEY_SECRET` or `TWILIO_AUTH_TOKEN` from [Twilio Console](https://console.twilio.com) (set `SMS_DRY_RUN = "false"` in `wrangler.toml` when testing with a verified phone number)
    - *(Optional for daily 60-day cron)* `CRON_SECRET` = random bearer secret (add the same secret as `CRON_SECRET` in GitHub repo **Settings → Secrets and variables → Actions**)
 
 ### 3. Local Offline Preview (No Setup Needed)
