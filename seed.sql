@@ -3,7 +3,7 @@
 -- All national IDs, names, and cases are 100% fictional for testing purposes.
 -- ============================================================================
 
--- For PostgreSQL: SET search_path TO ncth, public;
+SET search_path TO ncth, public;
 
 -- 1. Blood Centers
 INSERT INTO blood_centers (isbt_code, name, center_type, city, address, phone) VALUES
@@ -36,16 +36,16 @@ INSERT INTO donors (
     date_of_birth, sex, city, address, phone, email, sms_opt_in,
     abo, rh_d, rh_phenotype, kell, status, total_donations, last_donation_date, registered_center_id
 ) VALUES
-('9001150001', 'EGN', '640112233', 'Ivan', 'Petrov', 'Dimitrov', '1990-01-15', 'M', 'Sofia', 'Mladost 1, Bl. 42', '+359888111001', 'ivan.dimitrov@example.bg', 1, 'O', '+', 'CcDee', 'K-', 'Active', 4, '2026-06-10', 1),
-('8804220002', 'EGN', '640223344', 'Maria', 'Georgieva', 'Todorova', '1988-04-22', 'F', 'Sofia', '18 Oborishte Str.', '+359888111002', 'maria.todorova@example.bg', 1, 'A', '-', 'ccddee', 'K-', 'Active', 1, '2026-08-01', 1),
-('9509030003', 'EGN', '640334455', 'Georgi', 'Stefanov', 'Kolev', '1995-09-03', 'M', 'Plovdiv', '12 Gladstone Str.', '+359888111003', 'g.kolev@example.bg', 0, 'B', '+', 'CcDEe', 'K-', 'Active', 1, '2026-08-01', 2),
-('9211300004', 'EGN', '640445566', 'Victoria', 'Hristova', 'Atanasova', '1992-11-30', 'F', 'Sofia', '5 Zlaten Rog Str.', '+359888111004', 'v.atanasova@example.bg', 1, 'AB', '+', 'CCDee', 'K-', 'Temporarily Deferred', 1, '2026-05-12', 1),
-('8307190005', 'EGN', '640556677', 'Nikolay', 'Vasilev', 'Marinov', '1983-07-19', 'M', 'Varna', 'Chayka District, Bl. 19', '+359888111005', 'n.marinov@example.bg', 0, 'O', '-', 'ccddee', 'K-', 'Active', 0, NULL, 3),
-('9802100006', 'EGN', '640667788', 'Alexander', 'Rumenov', 'Iliev', '1998-02-10', 'M', 'Sofia', 'Lyulin 4, Bl. 412', '+359888111006', 'a.iliev@example.bg', 1, 'A', '+', 'CcDee', 'K-', 'Active', 0, NULL, 1);
+('9001150001', 'EGN', '640112233', 'Ivan', 'Petrov', 'Dimitrov', '1990-01-15', 'M', 'Sofia', 'Mladost 1, Bl. 42', '+359888111001', 'ivan.dimitrov@example.bg', TRUE, 'O', '+', 'CcDee', 'K-', 'Active', 4, '2026-06-10', 1),
+('8804220002', 'EGN', '640223344', 'Maria', 'Georgieva', 'Todorova', '1988-04-22', 'F', 'Sofia', '18 Oborishte Str.', '+359888111002', 'maria.todorova@example.bg', TRUE, 'A', '-', 'ccddee', 'K-', 'Active', 1, '2026-08-01', 1),
+('9509030003', 'EGN', '640334455', 'Georgi', 'Stefanov', 'Kolev', '1995-09-03', 'M', 'Plovdiv', '12 Gladstone Str.', '+359888111003', 'g.kolev@example.bg', FALSE, 'B', '+', 'CcDEe', 'K-', 'Active', 1, '2026-08-01', 2),
+('9211300004', 'EGN', '640445566', 'Victoria', 'Hristova', 'Atanasova', '1992-11-30', 'F', 'Sofia', '5 Zlaten Rog Str.', '+359888111004', 'v.atanasova@example.bg', TRUE, 'AB', '+', 'CCDee', 'K-', 'Temporarily Deferred', 1, '2026-05-12', 1),
+('8307190005', 'EGN', '640556677', 'Nikolay', 'Vasilev', 'Marinov', '1983-07-19', 'M', 'Varna', 'Chayka District, Bl. 19', '+359888111005', 'n.marinov@example.bg', FALSE, 'O', '-', 'ccddee', 'K-', 'Active', 0, NULL, 3),
+('9802100006', 'EGN', '640667788', 'Alexander', 'Rumenov', 'Iliev', '1998-02-10', 'M', 'Sofia', 'Lyulin 4, Bl. 412', '+359888111006', 'a.iliev@example.bg', TRUE, 'A', '+', 'CcDee', 'K-', 'Active', 0, NULL, 1);
 
 -- 5. Pre-existing Temporary Deferrals
 INSERT INTO donor_deferrals (donor_id, deferral_type, reason_code, reason, start_date, end_date, physician_id, is_active) VALUES
-(4, 'Temporary', 'HB_LOW', 'Low hemoglobin at screening (118 g/L; minimum 125 g/L for females)', '2026-11-10', '2027-02-10', 1, 1);
+(4, 'Temporary', 'HB_LOW', 'Low hemoglobin at screening (118 g/L; minimum 125 g/L for females)', '2026-11-10', '2027-02-10', 1, TRUE);
 
 -- 6. Medical Screenings
 INSERT INTO medical_screenings (
@@ -53,11 +53,11 @@ INSERT INTO medical_screenings (
     hemoglobin_gl, bp_systolic, bp_diastolic, pulse_bpm, temperature_c,
     questionnaire_signed, informed_consent, is_eligible, notes
 ) VALUES
-(1, 1, 1, '2026-11-20 09:15:00', 82.5, 180, 152, 120, 80, 72, 36.6, 1, 1, 1, 'Cleared for whole blood donation'),
-(2, 1, 1, '2026-10-25 10:30:00', 61.0, 168, 134, 115, 75, 76, 36.5, 1, 1, 1, 'Cleared for directed donation'),
-(3, 2, 5, '2026-11-22 11:00:00', 77.0, 176, 148, 125, 80, 70, 36.6, 1, 1, 1, 'Cleared for plateletpheresis'),
-(4, 1, 1, '2026-11-10 12:10:00', 58.0, 165, 118, 110, 70, 78, 36.6, 1, 1, 0, 'Temporarily deferred for 3 months due to low Hb'),
-(5, 3, 7, '2026-09-14 08:45:00', 88.0, 182, 156, 130, 85, 74, 36.7, 1, 1, 1, 'Cleared at screening; later deferred by lab results');
+(1, 1, 1, '2026-11-20 09:15:00', 82.5, 180, 152, 120, 80, 72, 36.6, TRUE, TRUE, TRUE, 'Cleared for whole blood donation'),
+(2, 1, 1, '2026-10-25 10:30:00', 61.0, 168, 134, 115, 75, 76, 36.5, TRUE, TRUE, TRUE, 'Cleared for directed donation'),
+(3, 2, 5, '2026-11-22 11:00:00', 77.0, 176, 148, 125, 80, 70, 36.6, TRUE, TRUE, TRUE, 'Cleared for plateletpheresis'),
+(4, 1, 1, '2026-11-10 12:10:00', 58.0, 165, 118, 110, 70, 78, 36.6, TRUE, TRUE, FALSE, 'Temporarily deferred for 3 months due to low Hb'),
+(5, 3, 7, '2026-09-14 08:45:00', 88.0, 182, 156, 130, 85, 74, 36.7, TRUE, TRUE, TRUE, 'Cleared at screening; later deferred by lab results');
 
 -- 7. Donations (ISBT 128 DIN + Public Access Code)
 INSERT INTO donations (
@@ -65,10 +65,10 @@ INSERT INTO donations (
     directed_patient_name, directed_hospital_id, bag_lot_number, volume_collected_ml,
     started_at, ended_at, adverse_reaction, public_access_code
 ) VALUES
-('B000126000101', 1, 1, 1, 2, 'Whole Blood (450 ml)', 'Voluntary Non-Remunerated', NULL, NULL, 'LOT-SAGM-2026-09A', 450, '2026-11-20 09:25:00', '2026-11-20 09:34:00', 0, 'NCTH-9912-AX71-883K'),
-('B000126000088', 2, 2, 1, 2, 'Whole Blood (450 ml)', 'Directed (Family)', 'Stefan Todorov', 1, 'LOT-SAGM-2026-08C', 450, '2026-10-25 10:40:00', '2026-10-25 10:49:00', 0, 'NCTH-7741-KP09-441M'),
-('B000226000055', 3, 3, 2, 6, 'Plateletpheresis', 'Voluntary Non-Remunerated', NULL, NULL, 'LOT-APHER-2026-11B', 280, '2026-11-22 11:15:00', '2026-11-22 12:10:00', 0, 'NCTH-5530-MN44-219Q'),
-('B000326000001', 5, 5, 3, 2, 'Whole Blood (450 ml)', 'Voluntary Non-Remunerated', NULL, NULL, 'LOT-SAGM-2026-07F', 450, '2026-09-14 09:00:00', '2026-09-14 09:08:00', 0, 'NCTH-1102-ZZ99-772P');
+('B000126000101', 1, 1, 1, 2, 'Whole Blood (450 ml)', 'Voluntary Non-Remunerated', NULL, NULL, 'LOT-SAGM-2026-09A', 450, '2026-11-20 09:25:00', '2026-11-20 09:34:00', FALSE, 'NCTH-9912-AX71-883K'),
+('B000126000088', 2, 2, 1, 2, 'Whole Blood (450 ml)', 'Directed (Family)', 'Stefan Todorov', 1, 'LOT-SAGM-2026-08C', 450, '2026-10-25 10:40:00', '2026-10-25 10:49:00', FALSE, 'NCTH-7741-KP09-441M'),
+('B000226000055', 3, 3, 2, 6, 'Plateletpheresis', 'Voluntary Non-Remunerated', NULL, NULL, 'LOT-APHER-2026-11B', 280, '2026-11-22 11:15:00', '2026-11-22 12:10:00', FALSE, 'NCTH-5530-MN44-219Q'),
+('B000326000001', 5, 5, 3, 2, 'Whole Blood (450 ml)', 'Voluntary Non-Remunerated', NULL, NULL, 'LOT-SAGM-2026-07F', 450, '2026-09-14 09:00:00', '2026-09-14 09:08:00', FALSE, 'NCTH-1102-ZZ99-772P');
 
 -- 8. Mandatory Laboratory Tests
 INSERT INTO lab_tests (
@@ -111,6 +111,6 @@ INSERT INTO sms_notifications (donor_id, component_id, phone, message, status, s
 
 -- 12. Permanent Deferral after positive lab screening
 INSERT INTO donor_deferrals (donor_id, deferral_type, reason_code, reason, start_date, end_date, physician_id, is_active) VALUES
-(5, 'Permanent', 'INF_HBV', 'Positive HBsAg screening on donation B000326000001', '2026-09-16', NULL, 7, 1);
+(5, 'Permanent', 'INF_HBV', 'Positive HBsAg screening on donation B000326000001', '2026-09-16', NULL, 7, TRUE);
 
 UPDATE donors SET status = 'Permanently Deferred' WHERE id = 5;

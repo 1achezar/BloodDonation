@@ -5,11 +5,13 @@ desktop.ini
 .vscode/
 .idea/
 
-# Environment & secrets
+# Environment & secrets (NEVER commit these)
 .env
 .env.local
+.dev.vars
 *.pem
 *.key
+.wrangler/
 
 # Node / Python build artifacts (if added later)
 node_modules/

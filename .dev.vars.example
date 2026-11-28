@@ -1,0 +1,8 @@
+# Copy to .dev.vars for local `npx wrangler pages dev .` testing (never commit .dev.vars!)
+SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SERVICE_ROLE_KEY
+ENABLE_DEMO_SIMULATION=true
+# Optional: set to enforce Cloudflare Turnstile CAPTCHA on lookups
+# TURNSTILE_SECRET_KEY=YOUR_TURNSTILE_SECRET
+# Optional: secret bearer token to trigger /api/cron-60d
+# CRON_SECRET=YOUR_RANDOM_CRON_SECRET

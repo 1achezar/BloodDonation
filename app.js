@@ -1,5 +1,7 @@
 // ============================================================================
-// Blood Donation — Mock Frontend Logic (aligned 1:1 with seed.sql)
+// Blood Donation — Full-Stack Frontend (Cloudflare Pages + Supabase RPCs)
+// Automatically uses /api/* when hosted on Cloudflare Pages, and falls back
+// gracefully to local synthetic mock data when opened offline via file://.
 // ============================================================================
 
 const MOCK_DB = {
@@ -133,6 +135,8 @@ const TIMELINE_STEPS = [
   { key: "Transfused", label: "5. Helped a Patient" }
 ];
 
+let useLiveApi = false;
+
 // ---- Navigation / Routing ----
 function switchView(viewName) {
   const validViews = ["home", "check", "benefits"];
@@ -160,29 +164,41 @@ function handleHashChange() {
 }
 
 // ---- Home Inventory & Stats ----
-function renderHomeDashboard() {
+function computeMockInventory() {
   const countsByType = {};
   ALL_BLOOD_TYPES.forEach((t) => (countsByType[t] = 0));
 
-  let totalAvailable = 0;
-  let totalTransfused = 0;
+  let availableComponents = 0;
+  let transfusedComponents = 0;
   let totalComponents = 0;
 
   MOCK_DB.donations.forEach((donation) => {
     donation.components.forEach((comp) => {
       totalComponents += 1;
       if (comp.status === "Available") {
-        totalAvailable += 1;
+        availableComponents += 1;
         countsByType[donation.bloodType] = (countsByType[donation.bloodType] || 0) + 1;
       } else if (comp.status === "Transfused") {
-        totalTransfused += 1;
+        transfusedComponents += 1;
       }
     });
   });
 
+  return {
+    countsByType,
+    stats: {
+      trackedDonations: MOCK_DB.donations.length,
+      availableComponents,
+      transfusedComponents,
+      totalComponents
+    }
+  };
+}
+
+function renderInventoryData({ countsByType, stats }) {
   const stockGrid = document.getElementById("stockGrid");
   stockGrid.innerHTML = ALL_BLOOD_TYPES.map((type) => {
-    const count = countsByType[type];
+    const count = Number(countsByType?.[type] || 0);
     const barClass = count === 0 ? "bar-critical" : count === 1 ? "bar-low" : "bar-healthy";
     return `
       <div class="stock-item">
@@ -196,22 +212,49 @@ function renderHomeDashboard() {
   const statsRow = document.getElementById("homeStats");
   statsRow.innerHTML = `
     <div class="stat-box">
-      <div class="stat-value">${MOCK_DB.donations.length}</div>
+      <div class="stat-value">${stats.trackedDonations}</div>
       <div class="stat-label">Tracked Donations (ISBT 128)</div>
     </div>
     <div class="stat-box">
-      <div class="stat-value">${totalAvailable}</div>
+      <div class="stat-value">${stats.availableComponents}</div>
       <div class="stat-label">Components Available in Banks</div>
     </div>
     <div class="stat-box">
-      <div class="stat-value">${totalTransfused}</div>
+      <div class="stat-value">${stats.transfusedComponents}</div>
       <div class="stat-label">Patients Helped (Transfused)</div>
     </div>
     <div class="stat-box">
-      <div class="stat-value">${totalComponents}</div>
+      <div class="stat-value">${stats.totalComponents}</div>
       <div class="stat-label">Total Components Processed</div>
     </div>
   `;
+}
+
+async function loadHomeDashboard() {
+  const badge = document.getElementById("modeBadge");
+  if (window.location.protocol !== "file:") {
+    try {
+      const res = await fetch("/api/inventory", { headers: { Accept: "application/json" } });
+      if (res.ok) {
+        const data = await res.json();
+        useLiveApi = true;
+        if (badge) {
+          badge.textContent = "Live Supabase";
+          badge.classList.add("pill-success");
+        }
+        renderInventoryData(data);
+        return;
+      }
+    } catch {
+      // Fallback to local mock data if Workers/Supabase are not configured yet
+    }
+  }
+
+  useLiveApi = false;
+  if (badge) {
+    badge.textContent = "Local Mock";
+  }
+  renderInventoryData(computeMockInventory());
 }
 
 // ---- Check Donation Lookup ----
@@ -228,7 +271,7 @@ function getStatusBadge(status) {
     case "Discarded":
       return `<span class="pill pill-danger">Discarded</span>`;
     default:
-      return `<span class="pill pill-neutral">${status}</span>`;
+      return `<span class="pill pill-neutral">${escapeHtml(status)}</span>`;
   }
 }
 
@@ -247,7 +290,27 @@ function getTimelineStepIndex(status) {
   }
 }
 
-function renderDonationResult(codeInput) {
+async function fetchDonationStatus(cleanCode) {
+  if (useLiveApi) {
+    const res = await fetch("/api/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: cleanCode })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error || "Lookup failed.");
+    }
+    return data;
+  }
+
+  const found = MOCK_DB.donations.find(
+    (d) => d.publicAccessCode.toUpperCase() === cleanCode
+  );
+  return found ? { found: true, ...found } : { found: false };
+}
+
+async function renderDonationResult(codeInput) {
   const container = document.getElementById("lookupResult");
   const cleanCode = codeInput.trim().toUpperCase();
 
@@ -256,11 +319,23 @@ function renderDonationResult(codeInput) {
     return;
   }
 
-  const donation = MOCK_DB.donations.find(
-    (d) => d.publicAccessCode.toUpperCase() === cleanCode
-  );
+  if (useLiveApi) {
+    container.innerHTML = `<div class="card"><p class="muted-text" style="margin:0;">Checking donation status securely...</p></div>`;
+  }
 
-  if (!donation) {
+  let donation;
+  try {
+    donation = await fetchDonationStatus(cleanCode);
+  } catch (err) {
+    container.innerHTML = `
+      <div class="alert alert-warning">
+        <strong>Lookup unavailable:</strong> ${escapeHtml(err.message)}
+      </div>
+    `;
+    return;
+  }
+
+  if (!donation?.found) {
     container.innerHTML = `
       <div class="alert alert-warning">
         <strong>No donation found for code <code>${escapeHtml(cleanCode)}</code>.</strong>
@@ -286,7 +361,7 @@ function renderDonationResult(codeInput) {
           <span class="pill pill-neutral">DIN: ${escapeHtml(donation.dinIsbt128)}</span>
         </div>
         <div class="meta-list">
-          <span><strong>Donation Date:</strong> ${donation.donationDate}</span>
+          <span><strong>Donation Date:</strong> ${escapeHtml(donation.donationDate)}</span>
           <span><strong>Center:</strong> ${escapeHtml(donation.centerCity)}</span>
         </div>
       </div>
@@ -294,7 +369,8 @@ function renderDonationResult(codeInput) {
     return;
   }
 
-  const componentsHtml = donation.components.map((comp) => {
+  const components = donation.components || [];
+  const componentsHtml = components.map((comp) => {
     const activeIdx = getTimelineStepIndex(comp.status);
     const timelineHtml = TIMELINE_STEPS.map((step, idx) => {
       let cls = "timeline-step";
@@ -308,13 +384,13 @@ function renderDonationResult(codeInput) {
 
     const canSimulateTransfusion = comp.status === "Available";
     const simulateButton = canSimulateTransfusion
-      ? `<button type="button" class="btn btn-secondary btn-sm" data-simulate-component="${comp.id}" data-code="${donation.publicAccessCode}">Simulate Hospital Transfusion</button>`
+      ? `<button type="button" class="btn btn-secondary btn-sm" data-simulate-component="${comp.id}" data-code="${escapeHtml(donation.publicAccessCode)}">Simulate Hospital Transfusion</button>`
       : "";
 
     const patientNotice =
       comp.status === "Transfused"
         ? `<div class="alert alert-success" style="margin-top: 0.75rem;">
-             <strong>Thank you!</strong> This component was transfused on <strong>${comp.transfusedAt}</strong> in <strong>${escapeHtml(comp.hospitalCity)}</strong> and helped save a patient's life.
+             <strong>Thank you!</strong> This component was transfused${comp.transfusedAt ? ` on <strong>${escapeHtml(comp.transfusedAt)}</strong>` : ""}${comp.hospitalCity ? ` in <strong>${escapeHtml(comp.hospitalCity)}</strong>` : ""} and helped save a patient's life.
            </div>`
         : "";
 
@@ -333,7 +409,7 @@ function renderDonationResult(codeInput) {
         <div class="timeline">${timelineHtml}</div>
         <div class="meta-list">
           <span><strong>Location:</strong> ${escapeHtml(comp.storageLocation)}</span>
-          <span><strong>Expires:</strong> ${comp.expiresAt}</span>
+          <span><strong>Expires:</strong> ${escapeHtml(comp.expiresAt)}</span>
         </div>
         ${patientNotice}
       </div>
@@ -344,11 +420,15 @@ function renderDonationResult(codeInput) {
     ? `<span class="pill pill-success">SMS Alerts Enabled</span>`
     : `<span class="pill pill-neutral">SMS Alerts Disabled</span>`;
 
+  const phonePlaceholder = useLiveApi
+    ? "Confirm last 4 digits of your phone"
+    : `Confirm last 4 phone digits (demo: ${donation.phoneLast4})`;
+
   const smsActionHtml = donation.smsOptIn
-    ? `<p class="muted-text" style="margin: 0.5rem 0 0;">You are opted in to receive an anonymized SMS when a component from this donation is transfused. Try clicking <em>"Simulate Hospital Transfusion"</em> above to preview the alert.</p>`
-    : `<form id="smsOptInForm" class="sms-form" data-code="${donation.publicAccessCode}">
-         <input type="text" id="phoneLast4Input" maxlength="4" pattern="[0-9]{4}" placeholder="Confirm last 4 phone digits (e.g. ${donation.phoneLast4})" required />
-         <button type="submit" class="btn btn-primary btn-sm">Enable Free SMS Alert</button>
+    ? `<p class="muted-text" style="margin: 0.5rem 0 0;">You are opted in to receive an anonymized notification when a component from this donation is transfused or after 60 days.</p>`
+    : `<form id="smsOptInForm" class="sms-form" data-code="${escapeHtml(donation.publicAccessCode)}">
+         <input type="text" id="phoneLast4Input" maxlength="4" pattern="[0-9]{4}" placeholder="${escapeHtml(phonePlaceholder)}" required />
+         <button type="submit" class="btn btn-primary btn-sm">Enable Alerts</button>
        </form>`;
 
   container.innerHTML = `
@@ -362,9 +442,9 @@ function renderDonationResult(codeInput) {
         <span class="pill pill-neutral">DIN: ${escapeHtml(donation.dinIsbt128)}</span>
       </div>
       <div class="meta-list">
-        <span><strong>Donation Date:</strong> ${donation.donationDate}</span>
+        <span><strong>Donation Date:</strong> ${escapeHtml(donation.donationDate)}</span>
         <span><strong>Access Code:</strong> <code>${escapeHtml(donation.publicAccessCode)}</code></span>
-        <span><strong>Components Produced:</strong> ${donation.components.length}</span>
+        <span><strong>Components Produced:</strong> ${components.length}</span>
       </div>
     </div>
 
@@ -372,11 +452,11 @@ function renderDonationResult(codeInput) {
 
     <div class="card sms-box">
       <div class="card-header-row">
-        <h3 style="margin:0;">SMS Notification When Your Blood Helps Someone</h3>
+        <h3 style="margin:0;">Notifications When Your Blood Helps Someone</h3>
         ${smsStatusText}
       </div>
       <p class="muted-text" style="margin: 0.4rem 0 0;">
-        For GDPR &amp; patient privacy, SMS notifications never contain hospital ward details, timestamps, or recipient identity.
+        For GDPR &amp; patient privacy, notifications never contain hospital ward details, timestamps, or recipient identity.
       </p>
       ${smsActionHtml}
     </div>
@@ -470,11 +550,10 @@ function escapeHtml(value) {
 
 // ---- Event Wiring ----
 document.addEventListener("DOMContentLoaded", () => {
-  renderHomeDashboard();
+  loadHomeDashboard();
   handleHashChange();
   window.addEventListener("hashchange", handleHashChange);
 
-  // Mobile nav toggle
   const navToggle = document.getElementById("navToggle");
   const mainNav = document.getElementById("mainNav");
   navToggle.addEventListener("click", () => {
@@ -482,7 +561,6 @@ document.addEventListener("DOMContentLoaded", () => {
     navToggle.setAttribute("aria-expanded", String(isOpen));
   });
 
-  // Home lookup form -> routes to Check page
   document.getElementById("heroLookupForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const code = document.getElementById("heroCodeInput").value.trim();
@@ -491,15 +569,13 @@ document.addEventListener("DOMContentLoaded", () => {
     renderDonationResult(code);
   });
 
-  // Check page lookup form
   document.getElementById("checkLookupForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const code = document.getElementById("checkCodeInput").value;
     renderDonationResult(code);
   });
 
-  // Sample code chips + interactive simulation & SMS opt-in delegation
-  document.addEventListener("click", (e) => {
+  document.addEventListener("click", async (e) => {
     const sampleBtn = e.target.closest("[data-sample-code]");
     if (sampleBtn) {
       const code = sampleBtn.dataset.sampleCode;
@@ -512,6 +588,32 @@ document.addEventListener("DOMContentLoaded", () => {
     if (simBtn) {
       const compId = Number(simBtn.dataset.simulateComponent);
       const code = simBtn.dataset.code;
+
+      if (useLiveApi) {
+        try {
+          const res = await fetch("/api/simulate-transfusion", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code, componentId: compId })
+          });
+          const result = await res.json();
+          if (!res.ok || !result.ok) {
+            showToast(result.error || "Simulation disabled or unavailable.");
+            return;
+          }
+          await loadHomeDashboard();
+          await renderDonationResult(code);
+          showToast(
+            result.smsQueued
+              ? "Component marked Transfused in Supabase & SMS queued via DB trigger!"
+              : "Component marked Transfused in Supabase!"
+          );
+        } catch (err) {
+          showToast(err.message || "Simulation request failed.");
+        }
+        return;
+      }
+
       const donation = MOCK_DB.donations.find((d) => d.publicAccessCode === code);
       const comp = donation?.components.find((c) => c.id === compId);
       if (comp && comp.status === "Available") {
@@ -519,23 +621,44 @@ document.addEventListener("DOMContentLoaded", () => {
         comp.storageLocation = "Dispatched";
         comp.hospitalCity = donation.centerCity;
         comp.transfusedAt = new Date().toISOString().slice(0, 10);
-        renderHomeDashboard();
+        renderInventoryData(computeMockInventory());
         renderDonationResult(code);
 
         if (donation.smsOptIn) {
           showToast(`SMS queued: "Thank you! Your ${comp.componentType} just helped a patient."`);
         } else {
-          showToast("Simulated transfusion recorded. Enable SMS alerts below to test notifications.");
+          showToast("Simulated transfusion recorded. Enable alerts below to test notifications.");
         }
       }
     }
   });
 
-  document.addEventListener("submit", (e) => {
+  document.addEventListener("submit", async (e) => {
     if (e.target.id === "smsOptInForm") {
       e.preventDefault();
       const code = e.target.dataset.code;
       const last4 = document.getElementById("phoneLast4Input").value.trim();
+
+      if (useLiveApi) {
+        try {
+          const res = await fetch("/api/sms-opt-in", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code, phoneLast4: last4 })
+          });
+          const result = await res.json();
+          if (!res.ok || !result.ok) {
+            showToast(result.error || "Phone verification failed.");
+            return;
+          }
+          await renderDonationResult(code);
+          showToast("Notifications enabled in Supabase!");
+        } catch (err) {
+          showToast(err.message || "Request failed.");
+        }
+        return;
+      }
+
       const donation = MOCK_DB.donations.find((d) => d.publicAccessCode === code);
       if (!donation) return;
 
@@ -550,7 +673,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Eligibility calculator
   document.getElementById("eligibilityForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const lastDateStr = document.getElementById("lastDonationDate").value;
