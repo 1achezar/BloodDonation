@@ -722,6 +722,50 @@ nav a.active {
   margin-bottom: 28px;
 }
 
+.benefits-grid .step-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 170px;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.benefits-grid .step-card h3 {
+  margin: 0;
+  transition: color 0.25s ease;
+}
+
+.benefits-grid .step-card p {
+  opacity: 0;
+  max-height: 0;
+  margin-top: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.92);
+  transition: opacity 0.25s ease, max-height 0.3s ease, margin-top 0.25s ease;
+}
+
+.benefits-grid .step-card:hover,
+.benefits-grid .step-card:focus-within {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(191, 36, 67, 0.22);
+}
+
+.benefits-grid .step-card:hover h3,
+.benefits-grid .step-card:focus-within h3 {
+  color: #fff;
+}
+
+.benefits-grid .step-card:hover p,
+.benefits-grid .step-card:focus-within p {
+  opacity: 1;
+  max-height: 200px;
+  margin-top: 10px;
+}
+
 .calculator-card .calc-grid {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
