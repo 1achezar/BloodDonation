@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bg">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Blood Donation connects voluntary blood donors with patients in need. Track your donation code, explore blood bank stock, and enable SMS notifications." />
-  <title>Blood Donation — Give Blood. Keep Life Going.</title>
+  <meta name="description" content="Кръводаряване свързва доброволните кръводарители с пациентите, които се нуждаят от кръв. Проследете дарението си, проверете наличностите и включете SMS известия." />
+  <title>Кръводаряване — Дарете кръв. Поддържайте живота.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -13,21 +13,21 @@
 <body>
   <header>
     <div class="navbar">
-      <a href="#home" class="logo"><span>+</span> Blood Donation</a>
+      <a href="#home" class="logo"><span>+</span> Кръводаряване</a>
 
-      <nav id="navigation" aria-label="Primary Navigation">
-        <a class="active" href="#home">Home</a>
-        <a href="#check">Check Donation</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#benefits">Benefits</a>
+      <nav id="navigation" aria-label="Основна навигация">
+        <a class="active" href="#home">Начало</a>
+        <a href="#check">Проверка на дарение</a>
+        <a href="#how-it-works">Как работи</a>
+        <a href="#benefits">Ползи</a>
       </nav>
 
       <div class="nav-buttons">
-        <span id="modeBadge" class="mode-pill" title="Switches automatically to Live Supabase on Cloudflare Pages">Local Mock</span>
-        <a class="primary-btn small-btn" href="#check">Track Donation</a>
+        <span id="modeBadge" class="mode-pill" title="Автоматично превключва към Supabase при публикуване в Cloudflare Pages">Локална демонстрация</span>
+        <a class="primary-btn small-btn" href="#check">Проследи дарение</a>
       </div>
 
-      <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Отвори/затвори менюто" aria-expanded="false">☰</button>
     </div>
   </header>
 
@@ -36,94 +36,94 @@
     <section class="hero" id="home">
       <div class="hero-content">
         <div class="hero-text">
-          <p class="upper-text">GIVE BLOOD. KEEP LIFE GOING.</p>
-          <h1>Someone's tomorrow<br />begins with you.</h1>
+          <p class="upper-text">ДАРЕТЕ КРЪВ. ДАРЕТЕ ЖИВОТ.</p>
+          <h1>Утрешният ден на някого<br />започва с вас.</h1>
           <p class="description">
-            Connect with a cause that lives inside all of us. Enter the access code from your donation slip to see whether your blood is in testing, stored in a blood bank, or already helping a patient.
+            Станете част от кауза, която живее във всеки от нас. Въведете кода от бележката за дарение, за да видите дали кръвта ви се изследва, съхранява в кръвен център или вече помага на пациент.
           </p>
 
           <form id="heroLookupForm" class="hero-lookup" autocomplete="off">
-            <label for="heroCodeInput" class="sr-only">Donation Access Code</label>
+            <label for="heroCodeInput" class="sr-only">Код за достъп до дарението</label>
             <input
               id="heroCodeInput"
               type="text"
-              placeholder="Enter access code (e.g. NCTH-9912-AX71-883K)"
+              placeholder="Въведете код за достъп (напр. NCTH-9912-AX71-883K)"
               required
             />
-            <button type="submit" class="primary-btn">Track My Donation</button>
+            <button type="submit" class="primary-btn">Проследи дарението ми</button>
           </form>
 
           <div class="hero-buttons">
-            <a href="#check" class="text-btn">Try sample codes →</a>
-            <a href="#benefits" class="text-btn">Discover why it matters →</a>
+            <a href="#check" class="text-btn">Опитайте примерните кодове →</a>
+            <a href="#benefits" class="text-btn">Разберете защо е важно →</a>
           </div>
 
           <div class="hero-note">
-            ALL BLOOD TYPES. ONE SHARED PURPOSE. • ISBT 128 TRACEABILITY
+            ВСИЧКИ КРЪВНИ ГРУПИ. ЕДНА ОБЩА ЦЕЛ. • ПРОСЛЕДИМОСТ ПО ISBT 128
           </div>
         </div>
 
         <div class="hero-image">
           <div class="donor-card">
-            <h3>BLOOD DONATION</h3>
-            <small>LIVE BLOOD BANK STOCK</small>
+            <h3>КРЪВОДАРЯВАНЕ</h3>
+            <small>НАЛИЧНОСТИ В КРЪВНИТЕ ЦЕНТРОВЕ</small>
             <div class="blood-type" id="heroSelectedType">O+</div>
-            <p class="donor-card-units" id="heroSelectedUnits">Loading bank inventory...</p>
+            <p class="donor-card-units" id="heroSelectedUnits">Зареждане на наличностите...</p>
             <hr />
-            <h3 style="margin-top: 14px;">Every type has its place.</h3>
-            <small>YOURS COULD MAKE THE DIFFERENCE.</small>
+            <h3 style="margin-top: 14px;">Всяка група е важна.</h3>
+            <small>ВАШАТА МОЖЕ ДА ПРОМЕНИ НЕЩО.</small>
           </div>
           <div class="image-caption">
-            A little from you. So many more lives.
+            Малко от вас. Още много спасени животи.
           </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== WINE PROMISE & STATS STRIP ==================== -->
-    <section class="promise" aria-label="Live Donation Impact">
+    <section class="promise" aria-label="Въздействие на даренията">
       <div class="promise-container" id="homeStats">
         <div>
-          <h2>Every type</h2>
-          <p>has its role — loading tracked donations...</p>
+          <h2>Всяка група</h2>
+          <p>има своята роля — зареждане на проследените дарения...</p>
         </div>
         <div>
-          <h2>One community</h2>
-          <p>united by care — loading bank units...</p>
+          <h2>Една общност</h2>
+          <p>обединена от грижа — зареждане на наличните единици...</p>
         </div>
         <div>
-          <h2>Your first step</h2>
-          <p>can mean everything — loading lives helped...</p>
+          <h2>Вашата първа стъпка</h2>
+          <p>може да означава всичко — зареждане на спасените животи...</p>
         </div>
       </div>
     </section>
 
     <!-- ==================== CHECK DONATION PORTAL ==================== -->
     <section class="section" id="check">
-      <p class="upper-text">PUBLIC DONOR PORTAL</p>
-      <h2 class="section-title">Check your donation status.</h2>
+      <p class="upper-text">ПУБЛИЧЕН ПОРТАЛ ЗА КРЪВОДАРИТЕЛИ</p>
+      <h2 class="section-title">Проверете статуса на дарението си.</h2>
       <p class="section-subtitle">
-        Follow each blood component—red blood cells, plasma, and platelets—from collection to hospital care. No national ID (EGN) or patient identity is ever exposed.
+        Проследете всеки кръвен компонент — червени кръвни клетки, плазма и тромбоцити — от вземането до използването му в болница. ЕГН и самоличността на пациентите никога не се показват.
       </p>
 
       <div class="auth-card check-panel">
         <form id="checkLookupForm" class="check-form" autocomplete="off">
-          <label for="checkCodeInput" class="sr-only">Access Code</label>
+          <label for="checkCodeInput" class="sr-only">Код за достъп</label>
           <input
             id="checkCodeInput"
             type="text"
-            placeholder="Enter your donation code (e.g. NCTH-9912-AX71-883K)"
+            placeholder="Въведете кода си за дарение (напр. NCTH-9912-AX71-883K)"
             required
           />
-          <button type="submit" class="primary-btn">Check Status</button>
+          <button type="submit" class="primary-btn">Провери статуса</button>
         </form>
 
         <div class="sample-codes">
-          <span class="sample-label">Sample codes:</span>
-          <button type="button" class="chip" data-sample-code="NCTH-9912-AX71-883K">NCTH-9912-AX71-883K (Available)</button>
-          <button type="button" class="chip" data-sample-code="NCTH-7741-KP09-441M">NCTH-7741-KP09-441M (Transfused)</button>
-          <button type="button" class="chip" data-sample-code="NCTH-5530-MN44-219Q">NCTH-5530-MN44-219Q (Platelets)</button>
-          <button type="button" class="chip" data-sample-code="NCTH-1102-ZZ99-772P">NCTH-1102-ZZ99-772P (Privacy Rule)</button>
+          <span class="sample-label">Примерни кодове:</span>
+          <button type="button" class="chip" data-sample-code="NCTH-9912-AX71-883K">NCTH-9912-AX71-883K (Налична)</button>
+          <button type="button" class="chip" data-sample-code="NCTH-7741-KP09-441M">NCTH-7741-KP09-441M (Прелята)</button>
+          <button type="button" class="chip" data-sample-code="NCTH-5530-MN44-219Q">NCTH-5530-MN44-219Q (Тромбоцити)</button>
+          <button type="button" class="chip" data-sample-code="NCTH-1102-ZZ99-772P">NCTH-1102-ZZ99-772P (Правило за поверителност)</button>
         </div>
 
         <div id="lookupResult" class="lookup-result"></div>
@@ -132,23 +132,23 @@
 
     <!-- ==================== HOW IT WORKS ==================== -->
     <section class="steps section" id="how-it-works">
-      <p class="upper-text">THE FIRST STEP IS SIMPLE</p>
-      <h2>A little time. A meaningful difference.</h2>
+      <p class="upper-text">ПЪРВАТА СТЪПКА Е ЛЕСНА</p>
+      <h2>Малко време. Значима промяна.</h2>
       <div class="steps-container">
         <div class="step-card">
           <span>01</span>
-          <h3>Donate &amp; receive your code</h3>
-          <p>After your medical screening and 10-minute donation, your blood unit gets a unique ISBT 128 DIN and private access code.</p>
+          <h3>Дарете и получете код</h3>
+          <p>След медицинския преглед и 10-минутното кръводаряване вашата кръвна единица получава уникален ISBT 128 DIN и личен код за достъп.</p>
         </div>
         <div class="step-card">
           <span>02</span>
-          <h3>Mandatory lab screening</h3>
-          <p>Every unit is tested for ABO, RhD, Kell, HIV 1/2, Hepatitis B &amp; C, Syphilis, and NAT before leaving quarantine.</p>
+          <h3>Задължителни лабораторни изследвания</h3>
+          <p>Всяка кръвна единица се изследва за ABO, RhD, Kell, HIV 1/2, хепатит B и C, сифилис и NAT, преди да бъде освободена от карантина.</p>
         </div>
         <div class="step-card">
           <span>03</span>
-          <h3>Track &amp; get notified</h3>
-          <p>Watch your components move to hospitals and receive an anonymized SMS via TextBee when your blood helps a patient.</p>
+          <h3>Проследявайте и получавайте известия</h3>
+          <p>Следете пътя на кръвните компоненти до болниците и получете анонимно SMS известие чрез TextBee, когато кръвта ви помогне на пациент.</p>
         </div>
       </div>
     </section>
@@ -157,18 +157,18 @@
     <section class="blood-section" id="stock">
       <div class="blood-content">
         <div>
-          <p class="upper-text">YOU BELONG HERE</p>
-          <h2>Different groups. <br />The same chance to help.</h2>
+          <p class="upper-text">ВАШЕТО МЯСТО Е ТУК</p>
+          <h2>Различни групи. <br />Еднакъв шанс да помогнете.</h2>
           <p>
-            Select a blood type to inspect live available units across blood centers. You don't even need to know your type before your first visit—our transfusion team checks it for free.
+            Изберете кръвна група, за да видите наличните в момента кръвни единици в центровете. Не е нужно да знаете групата си преди първото посещение — екипът ни ще я установи безплатно.
           </p>
-          <a class="primary-btn inline-btn" href="#benefits">Check 60-day eligibility →</a>
+          <a class="primary-btn inline-btn" href="#benefits">Проверете дали са изминали 60 дни →</a>
         </div>
 
         <div>
           <div class="blood-grid" id="bloodGrid"></div>
           <p id="bloodFeedback" class="blood-feedback">
-            Selected O+. All blood groups make a difference.
+            Избрана е O+. Всяка кръвна група може да помогне.
           </p>
         </div>
       </div>
@@ -176,82 +176,82 @@
 
     <!-- ==================== DONOR BENEFITS & 60-DAY CALCULATOR ==================== -->
     <section class="section" id="benefits">
-      <p class="upper-text">WHY DONATE BLOOD</p>
-      <h2 class="section-title">Benefits for you &amp; your community.</h2>
+      <p class="upper-text">ЗАЩО ДА ДАРЯВАТЕ КРЪВ</p>
+      <h2 class="section-title">Ползи за вас и вашата общност.</h2>
       <p class="section-subtitle">
-        Donating blood saves lives in emergencies and surgeries—and comes with free health insights and legal benefits under Bulgarian law.
+        Даряването на кръв спасява животи при спешни случаи и операции — и ви дава безплатни здравни изследвания и права, предвидени в българското законодателство.
       </p>
 
       <div class="steps-container benefits-grid">
         <div class="step-card">
-          <span>HEALTH 01</span>
-          <h3>Free lab screening</h3>
-          <p>Complimentary testing for blood group (ABO/RhD/Kell), HIV 1/2, Hepatitis B, Hepatitis C, and Syphilis on every visit.</p>
+          <span>ЗДРАВЕ 01</span>
+          <h3>Безплатни лабораторни изследвания</h3>
+          <p>При всяко посещение се изследват кръвната група (ABO/RhD/Kell), HIV 1/2, хепатит B и C и сифилис — безплатно.</p>
         </div>
         <div class="step-card">
-          <span>HEALTH 02</span>
-          <h3>Pre-donation checkup</h3>
-          <p>A transfusion physician checks your hemoglobin, blood pressure, pulse, and temperature before you donate.</p>
+          <span>ЗДРАВЕ 02</span>
+          <h3>Преглед преди даряване</h3>
+          <p>Преди даряването лекар трансфузиолог проверява хемоглобина, кръвното налягане, пулса и температурата ви.</p>
         </div>
         <div class="step-card">
-          <span>HEALTH 03</span>
-          <h3>Blood cell renewal</h3>
-          <p>Donating stimulates your bone marrow to produce fresh red blood cells and helps regulate excess iron levels.</p>
+          <span>ЗДРАВЕ 03</span>
+          <h3>Обновяване на кръвните клетки</h3>
+          <p>Даряването стимулира костния мозък да произвежда нови червени кръвни клетки и подпомага регулирането на излишното желязо.</p>
         </div>
         <div class="step-card">
-          <span>LAW 04</span>
-          <h3>2 days paid leave</h3>
-          <p>Under the Bulgarian Labor Code and Blood Act, employed donors receive paid leave on donation day plus one recovery day.</p>
+          <span>ПРАВО 04</span>
+          <h3>2 дни платен отпуск</h3>
+          <p>Съгласно Кодекса на труда и Закона за кръвта, кръводарителите, които работят, имат право на платен отпуск в деня на даряването и още един ден за възстановяване.</p>
         </div>
         <div class="step-card">
-          <span>PERK 05</span>
-          <h3>Refreshments &amp; certificate</h3>
-          <p>Centers provide hydrating drinks, restorative snacks/vouchers, and an official medical certificate for work or university.</p>
+          <span>ПРИДОБИВКА 05</span>
+          <h3>Напитки и удостоверение</h3>
+          <p>Центровете осигуряват напитки, подкрепителни храни или ваучери, както и официално медицинско удостоверение за работа или университет.</p>
         </div>
         <div class="step-card">
-          <span>IMPACT 06</span>
-          <h3>Up to 3 lives helped</h3>
-          <p>Whole blood separates into red blood cells, fresh frozen plasma, and platelets—helping multiple patients from one gift.</p>
+          <span>ПРИНОС 06</span>
+          <h3>Помощ за до 3 души</h3>
+          <p>Пълната кръв се разделя на червени кръвни клетки, прясно замразена плазма и тромбоцити — така едно дарение може да помогне на няколко пациенти.</p>
         </div>
       </div>
 
       <div class="auth-card calculator-card">
         <div class="calc-grid">
           <div>
-            <p class="upper-text" style="margin-bottom: 10px;">60-DAY RULE CALCULATOR</p>
-            <h2 style="font-size: 26px; margin-bottom: 10px;">When can I donate next?</h2>
+            <p class="upper-text" style="margin-bottom: 10px;">КАЛКУЛАТОР ЗА ПРАВИЛОТО ЗА 60 ДНИ</p>
+            <h2 style="font-size: 26px; margin-bottom: 10px;">Кога мога да даря отново?</h2>
             <p class="auth-description">
-              Bulgarian regulations require at least <strong>60 days</strong> between whole blood donations, and minimum hemoglobin of <strong>125 g/L</strong> (female) or <strong>135 g/L</strong> (male).
+              Българските разпоредби изискват поне <strong>60 дни</strong> между даряванията на пълна кръв и минимален хемоглобин <strong>125 g/L</strong> (жени) или <strong>135 g/L</strong> (мъже).
             </p>
             <form id="eligibilityForm" class="auth-form">
-              <label for="lastDonationDate">Last Whole Blood Donation Date</label>
+              <label for="lastDonationDate">Дата на последното даряване на пълна кръв</label>
               <input type="date" id="lastDonationDate" />
 
               <div class="calc-row-inline">
                 <div>
-                  <label for="donorSex">Biological Sex</label>
+                  <label for="donorSex">Биологичен пол</label>
                   <select id="donorSex">
-                    <option value="M">Male (min 135 g/L Hb)</option>
-                    <option value="F">Female (min 125 g/L Hb)</option>
+                    <option value="M">Мъж (мин. 135 g/L Hb)</option>
+                    <option value="F">Жена (мин. 125 g/L Hb)</option>
                   </select>
                 </div>
                 <div>
-                  <label for="donorHb">Last Hemoglobin (g/L, optional)</label>
-                  <input type="number" id="donorHb" min="50" max="220" placeholder="e.g. 142" />
+                  <label for="donorHb">Последен хемоглобин (g/L, незадължително)</label>
+                  <input type="number" id="donorHb" min="50" max="220" placeholder="напр. 142" />
                 </div>
               </div>
 
               <div class="calc-actions">
-                <button type="submit" class="primary-btn">Calculate Eligibility</button>
-                <button type="button" id="firstTimeBtn" class="secondary-btn">First-time donor</button>
+                <button type="submit" class="primary-btn">Провери възможността за даряване</button>
+                <button type="button" id="firstTimeBtn" class="secondary-btn">Дарявам за първи път</button>
               </div>
             </form>
           </div>
 
           <div id="eligibilityResult" class="calc-output">
-            <h3>Your Eligibility Result</h3>
+            <h3>Резултат от проверката</h3>
             <p class="auth-description">
-              Select your last donation date or click <em>"First-time donor"</em> to see if you can donate today.
+              Изберете датата на последното си даряване или натиснете <em>„Дарявам за първи път“</em>, за да проверите дали можете да дарите днес.
             </p>
           </div>
         </div>
@@ -261,40 +261,40 @@
     <!-- ==================== FINAL CRIMSON CTA ==================== -->
     <section class="final-section">
       <div>
-        <h2>Be the reason someone<br />believes in tomorrow.</h2>
-        <p>Track your gift, stay notified after 60 days, and inspire others to donate.</p>
+        <h2>Бъдете причината някой<br />да вярва в утрешния ден.</h2>
+        <p>Проследявайте дарението си, получете известие след 60 дни и вдъхновете и други да даряват.</p>
       </div>
-      <a class="white-btn" href="#check">Check Your Donation →</a>
+      <a class="white-btn" href="#check">Проверете дарението си →</a>
     </section>
   </main>
 
   <footer>
     <div class="footer-main">
       <div>
-        <a href="#home" class="logo"><span>+</span> Blood Donation</a>
-        <p>A small gesture. A stronger connection.</p>
+        <a href="#home" class="logo"><span>+</span> Кръводаряване</a>
+        <p>Малък жест. По-силна връзка.</p>
       </div>
 
       <div class="footer-links">
         <div>
-          <b>Explore</b>
-          <a href="#home">Home</a>
-          <a href="#check">Check Donation</a>
-          <a href="#how-it-works">How It Works</a>
+          <b>Разгледайте</b>
+          <a href="#home">Начало</a>
+          <a href="#check">Проверка на дарение</a>
+          <a href="#how-it-works">Как работи</a>
         </div>
         <div>
-          <b>Donors</b>
-          <a href="#stock">Blood Stock</a>
-          <a href="#benefits">Benefits &amp; 60-Day Rule</a>
+          <b>Кръводарители</b>
+          <a href="#stock">Наличности от кръв</a>
+          <a href="#benefits">Ползи и правило за 60 дни</a>
         </div>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <span>© 2026 Blood Donation. Modeled after Bulgarian ZKKK &amp; ISBT 128 (100% synthetic data).</span>
+      <span>© 2026 Кръводаряване. Моделът е съобразен с българския ЗККК и ISBT 128 (100% синтетични данни).</span>
       <div>
-        <a href="#check">Anonymized Lookup</a>
-        <a href="#benefits">Donor Rights</a>
+        <a href="#check">Анонимна проверка</a>
+        <a href="#benefits">Права на кръводарителите</a>
       </div>
     </div>
   </footer>
