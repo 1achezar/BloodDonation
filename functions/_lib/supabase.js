@@ -53,13 +53,20 @@ export async function callSupabaseRpc(env, rpcName, payload = {}) {
   }
 
   const baseUrl = env.SUPABASE_URL.replace(/\/+$/, "");
+  const key = env.SUPABASE_SERVICE_ROLE_KEY.trim();
+  const headers = {
+    "Content-Type": "application/json",
+    apikey: key
+  };
+  // Only legacy JWT service_role keys (eyJ...) should be sent as Bearer tokens;
+  // new sb_secret_ keys are authenticated via the apikey header alone.
+  if (!key.startsWith("sb_secret_")) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+
   const res = await fetch(`${baseUrl}/rest/v1/rpc/${rpcName}`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`
-    },
+    headers,
     body: JSON.stringify(payload)
   });
 
