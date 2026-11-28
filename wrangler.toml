@@ -1,3 +1,7 @@
 name = "blood-donation"
 compatibility_date = "2026-11-01"
 pages_build_output_dir = "."
+
+[vars]
+SUPABASE_URL = "https://uvyexzlrxzuibqqobipu.supabase.co"
+ENABLE_DEMO_SIMULATION = "true"
