@@ -1,8 +1,16 @@
-# Copy to .dev.vars for local `npx wrangler pages dev .` testing (never commit .dev.vars!)
-SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SERVICE_ROLE_KEY
+# Copy to .dev.vars for local testing (never commit .dev.vars!)
+SUPABASE_URL=https://uvyexzlrxzuibqqobipu.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SECRET_KEY
 ENABLE_DEMO_SIMULATION=true
+
+# TextBee Android SMS Gateway (https://textbee.dev)
+TEXTBEE_API_KEY=YOUR_TEXTBEE_API_KEY
+# Optional: specify a device ID if multiple phones are linked
+TEXTBEE_DEVICE_ID=
+# Keep "true" while testing synthetic seed numbers (+359888111001)
+SMS_DRY_RUN=true
+
 # Optional: set to enforce Cloudflare Turnstile CAPTCHA on lookups
 # TURNSTILE_SECRET_KEY=YOUR_TURNSTILE_SECRET
-# Optional: secret bearer token to trigger /api/cron-60d
+# Secret bearer token used by .github/workflows/daily-sms.yml to call POST /api/cron-60d
 # CRON_SECRET=YOUR_RANDOM_CRON_SECRET

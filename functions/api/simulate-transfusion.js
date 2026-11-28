@@ -4,6 +4,7 @@ import {
   getClientIp,
   jsonResponse
 } from "../_lib/supabase.js";
+import { dispatchPendingSms } from "../_lib/textbee.js";
 
 export async function onRequestPost({ request, env }) {
   if (env.ENABLE_DEMO_SIMULATION !== "true") {
@@ -33,7 +34,8 @@ export async function onRequestPost({ request, env }) {
       p_code: code,
       p_component_id: componentId
     });
-    return jsonResponse(result, result.ok ? 200 : 400);
+    const smsDispatch = result?.smsQueued ? await dispatchPendingSms(env, 5) : null;
+    return jsonResponse({ ...result, smsDispatch }, result.ok ? 200 : 400);
   } catch (err) {
     return jsonResponse({ ok: false, error: "Simulation unavailable.", details: err.message }, 503);
   }

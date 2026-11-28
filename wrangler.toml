@@ -5,3 +5,4 @@ pages_build_output_dir = "."
 [vars]
 SUPABASE_URL = "https://uvyexzlrxzuibqqobipu.supabase.co"
 ENABLE_DEMO_SIMULATION = "true"
+SMS_DRY_RUN = "true"

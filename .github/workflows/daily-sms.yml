@@ -1,0 +1,24 @@
+name: Daily 60-Day Blood Donation SMS Reminders
+
+on:
+  schedule:
+    # Runs daily at 08:00 UTC (10:00 EET)
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+jobs:
+  trigger-60day-reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Pages 60-day SMS job
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: https://blood-donation-6wf.pages.dev
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "CRON_SECRET GitHub secret is not set yet; skipping."
+            exit 0
+          fi
+          curl --fail-with-body -X POST "${SITE_URL}/api/cron-60d" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -H "Content-Type: application/json"

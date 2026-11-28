@@ -603,11 +603,15 @@ document.addEventListener("DOMContentLoaded", () => {
           }
           await loadHomeDashboard();
           await renderDonationResult(code);
-          showToast(
-            result.smsQueued
-              ? "Component marked Transfused in Supabase & SMS queued via DB trigger!"
-              : "Component marked Transfused in Supabase!"
-          );
+          let toastMsg = "Component marked Transfused in Supabase!";
+          if (result.smsQueued) {
+            if (result.smsDispatch?.sent > 0) {
+              toastMsg = "Component marked Transfused & SMS sent via TextBee!";
+            } else {
+              toastMsg = "Component marked Transfused & SMS queued in Supabase (dry-run mode).";
+            }
+          }
+          showToast(toastMsg);
         } catch (err) {
           showToast(err.message || "Simulation request failed.");
         }
