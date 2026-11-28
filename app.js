@@ -1,5 +1,5 @@
 // ============================================================================
-// Blood Donation — Full-Stack Frontend (Cloudflare Pages + Supabase + TextBee)
+// Blood Donation — Full-Stack Frontend (Cloudflare Pages + Supabase + Twilio)
 // Styled after BloodConnect (DM Sans / warm crimson aesthetic) with automatic
 // live Supabase RPC detection and graceful offline mock fallback.
 // ============================================================================
@@ -450,7 +450,7 @@ async function renderDonationResult(codeInput) {
     : `Confirm last 4 phone digits (demo: ${donation.phoneLast4})`;
 
   const smsActionHtml = donation.smsOptIn
-    ? `<p class="auth-description" style="margin-top: 8px; font-size: 13px;">You are opted in to receive an anonymized TextBee SMS when your blood is transfused and after 60 days.</p>`
+    ? `<p class="auth-description" style="margin-top: 8px; font-size: 13px;">You are opted in to receive an anonymized SMS via Twilio when your blood is transfused and after 60 days.</p>`
     : `<form id="smsOptInForm" class="sms-form" data-code="${escapeHtml(donation.publicAccessCode)}">
          <input type="text" id="phoneLast4Input" maxlength="4" pattern="[0-9]{4}" placeholder="${escapeHtml(phonePlaceholder)}" required />
          <button type="submit" class="primary-btn btn-sm">Enable SMS Alerts</button>
@@ -626,8 +626,8 @@ document.addEventListener("DOMContentLoaded", () => {
           let toastMsg = "Component marked Transfused in Supabase!";
           if (result.smsQueued) {
             toastMsg = result.smsDispatch?.sent > 0
-              ? "Component marked Transfused & SMS sent via TextBee!"
-              : "Component marked Transfused & SMS queued in Supabase (dry-run mode).";
+              ? "Component marked Transfused & SMS sent via Twilio!"
+              : "Component marked Transfused & SMS queued in Supabase.";
           }
           showToast(toastMsg);
         } catch (err) {

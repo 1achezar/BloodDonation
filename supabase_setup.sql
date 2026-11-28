@@ -328,7 +328,7 @@ AS $$
     SELECT ncth.fn_queue_60day_reminders();
 $$;
 
--- 4f. Atomically claim pending SMS notifications for the TextBee worker
+-- 4f. Atomically claim pending SMS notifications for the SMS worker
 CREATE OR REPLACE FUNCTION public.claim_pending_sms(p_limit INTEGER DEFAULT 10)
 RETURNS TABLE (
     id INTEGER,
@@ -358,7 +358,7 @@ BEGIN
 END;
 $$;
 
--- 4g. Mark an SMS notification as Sent or Failed after TextBee API call
+-- 4g. Mark an SMS notification as Sent or Failed after Twilio API call
 CREATE OR REPLACE FUNCTION public.mark_sms_status(
     p_id INTEGER,
     p_status TEXT,

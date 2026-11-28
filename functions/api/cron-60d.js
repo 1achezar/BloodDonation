@@ -1,5 +1,5 @@
 import { callSupabaseRpc, jsonResponse } from "../_lib/supabase.js";
-import { dispatchPendingSms } from "../_lib/textbee.js";
+import { dispatchPendingSms } from "../_lib/twilio.js";
 
 export async function onRequestPost({ request, env }) {
   if (!env.CRON_SECRET) {

@@ -1,37 +1,38 @@
 import { callSupabaseRpc } from "./supabase.js";
 
-const TEXTBEE_ENDPOINT = "https://api.textbee.dev/api/v1/gateway/send-sms";
-
-export async function sendViaTextBee(env, recipient, message) {
+export async function sendViaTwilio(env, recipient, message) {
   const dryRun = env.SMS_DRY_RUN !== "false";
-  if (dryRun || !env.TEXTBEE_API_KEY) {
+  const sid = env.TWILIO_ACCOUNT_SID?.trim();
+  const token = env.TWILIO_AUTH_TOKEN?.trim();
+  const fromNumber = env.TWILIO_FROM_NUMBER?.trim();
+
+  if (dryRun || !sid || !token || !fromNumber) {
     return {
       dryRun: true,
       recipient,
-      reason: !env.TEXTBEE_API_KEY ? "TEXTBEE_API_KEY not configured" : "SMS_DRY_RUN=true"
+      reason: dryRun ? "SMS_DRY_RUN=true" : "Twilio credentials not configured"
     };
   }
 
-  const payload = {
-    recipients: [recipient],
-    message
-  };
-  if (env.TEXTBEE_DEVICE_ID) {
-    payload.deviceId = env.TEXTBEE_DEVICE_ID.trim();
-  }
+  const endpoint = `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(sid)}/Messages.json`;
+  const auth = btoa(`${sid}:${token}`);
 
-  const res = await fetch(TEXTBEE_ENDPOINT, {
+  const res = await fetch(endpoint, {
     method: "POST",
     headers: {
-      "x-api-key": env.TEXTBEE_API_KEY.trim(),
-      "Content-Type": "application/json"
+      Authorization: `Basic ${auth}`,
+      "Content-Type": "application/x-www-form-urlencoded"
     },
-    body: JSON.stringify(payload)
+    body: new URLSearchParams({
+      To: recipient,
+      From: fromNumber,
+      Body: message
+    })
   });
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`TextBee HTTP ${res.status}: ${errText}`);
+    throw new Error(`Twilio HTTP ${res.status}: ${errText}`);
   }
 
   return res.json().catch(() => ({ ok: true }));
@@ -39,8 +40,14 @@ export async function sendViaTextBee(env, recipient, message) {
 
 export async function dispatchPendingSms(env, limit = 10) {
   const dryRun = env.SMS_DRY_RUN !== "false";
-  if (!env.TEXTBEE_API_KEY && !dryRun) {
-    return { sent: 0, failed: 0, dryRun: true, skipped: "TEXTBEE_API_KEY not configured" };
+  const hasCreds = Boolean(
+    env.TWILIO_ACCOUNT_SID?.trim() &&
+      env.TWILIO_AUTH_TOKEN?.trim() &&
+      env.TWILIO_FROM_NUMBER?.trim()
+  );
+
+  if (!hasCreds && !dryRun) {
+    return { sent: 0, failed: 0, dryRun: true, skipped: "Twilio credentials not configured" };
   }
 
   const rows = await callSupabaseRpc(env, "claim_pending_sms", { p_limit: limit });
@@ -54,9 +61,8 @@ export async function dispatchPendingSms(env, limit = 10) {
 
   for (const row of rows) {
     try {
-      const delivery = await sendViaTextBee(env, row.phone, row.message);
+      const delivery = await sendViaTwilio(env, row.phone, row.message);
       if (delivery.dryRun) {
-        // Return row to Pending in dry-run so real delivery can still run later
         await callSupabaseRpc(env, "mark_sms_status", {
           p_id: row.id,
           p_status: "Pending",

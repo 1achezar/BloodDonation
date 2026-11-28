@@ -4,7 +4,7 @@ import {
   getClientIp,
   jsonResponse
 } from "../_lib/supabase.js";
-import { dispatchPendingSms } from "../_lib/textbee.js";
+import { dispatchPendingSms } from "../_lib/twilio.js";
 
 export async function onRequestPost({ request, env }) {
   if (env.ENABLE_DEMO_SIMULATION !== "true") {
