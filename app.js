@@ -238,17 +238,21 @@ function renderInventoryData(inventory) {
 
   updateSelectedBloodDisplay(selectedBloodType);
 
+  const donationWord = stats.trackedDonations === 1 ? "donation" : "donations";
+  const unitWord = stats.availableComponents === 1 ? "unit" : "units";
+  const patientWord = stats.transfusedComponents === 1 ? "patient" : "patients";
+
   document.getElementById("homeStats").innerHTML = `
     <div>
-      <h2>${stats.trackedDonations} tracked donations</h2>
+      <h2>${stats.trackedDonations} tracked ${donationWord}</h2>
       <p>Every unit carries a unique ISBT 128 code</p>
     </div>
     <div>
-      <h2>${stats.availableComponents} units in banks</h2>
+      <h2>${stats.availableComponents} ${unitWord} in banks</h2>
       <p>${stats.totalComponents} total components processed &amp; screened</p>
     </div>
     <div>
-      <h2>${stats.transfusedComponents} patients helped</h2>
+      <h2>${stats.transfusedComponents} ${patientWord} helped</h2>
       <p>Your first step can mean everything</p>
     </div>
   `;

@@ -112,6 +112,7 @@ header {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
 }
 
 .logo span {
@@ -122,13 +123,14 @@ header {
 
 nav {
   display: flex;
-  gap: 34px;
+  gap: 28px;
 }
 
 nav a {
   font-size: 13px;
   font-weight: 500;
   color: #705c61;
+  white-space: nowrap;
   transition: color 0.15s;
 }
 
@@ -152,6 +154,7 @@ nav a.active {
   background: var(--pink);
   color: var(--wine);
   border: 1px solid #f2c4cc;
+  white-space: nowrap;
 }
 
 .mode-pill.live {
@@ -180,6 +183,7 @@ nav a.active {
   border-radius: 7px;
   font-weight: 700;
   font-size: 13px;
+  white-space: nowrap;
   transition: 0.2s;
 }
 
@@ -869,24 +873,7 @@ footer {
 }
 
 /* RESPONSIVE */
-@media (max-width: 900px) {
-  .hero-content,
-  .blood-content,
-  .calculator-card .calc-grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-
-  .steps-container {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .timeline {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
+@media (max-width: 960px) {
   .navbar {
     height: 70px;
     padding: 0 4%;
@@ -913,6 +900,23 @@ footer {
     display: flex;
   }
 
+  .hero-content,
+  .blood-content,
+  .calculator-card .calc-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .steps-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .timeline {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
   .nav-buttons .primary-btn {
     display: none;
   }
