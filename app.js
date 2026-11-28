@@ -1,7 +1,7 @@
 // ============================================================================
-// Blood Donation — Full-Stack Frontend (Cloudflare Pages + Supabase RPCs)
-// Automatically uses /api/* when hosted on Cloudflare Pages, and falls back
-// gracefully to local synthetic mock data when opened offline via file://.
+// Blood Donation — Full-Stack Frontend (Cloudflare Pages + Supabase + TextBee)
+// Styled after BloodConnect (DM Sans / warm crimson aesthetic) with automatic
+// live Supabase RPC detection and graceful offline mock fallback.
 // ============================================================================
 
 const MOCK_DB = {
@@ -125,7 +125,7 @@ const MOCK_DB = {
   ]
 };
 
-const ALL_BLOOD_TYPES = ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"];
+const ALL_BLOOD_TYPES = ["A+", "B-", "O+", "AB-", "A-", "B+", "O-", "AB+"];
 
 const TIMELINE_STEPS = [
   { key: "Collected", label: "1. Collected" },
@@ -136,34 +136,43 @@ const TIMELINE_STEPS = [
 ];
 
 let useLiveApi = false;
+let currentInventory = null;
+let selectedBloodType = "O+";
 
-// ---- Navigation / Routing ----
-function switchView(viewName) {
-  const validViews = ["home", "check", "benefits"];
-  const target = validViews.includes(viewName) ? viewName : "home";
+// ---- Mobile Menu & Scroll-Spy ----
+function setupNavigation() {
+  const menuBtn = document.getElementById("menuBtn");
+  const nav = document.getElementById("navigation");
 
-  document.querySelectorAll(".view").forEach((section) => {
-    const isTarget = section.id === `view-${target}`;
-    section.classList.toggle("active", isTarget);
-    section.hidden = !isTarget;
+  menuBtn.addEventListener("click", () => {
+    const isOpen = nav.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", String(isOpen));
   });
 
-  document.querySelectorAll(".nav-link").forEach((link) => {
-    link.classList.toggle("active", link.dataset.nav === target);
+  document.querySelectorAll("#navigation a").forEach((link) => {
+    link.addEventListener("click", () => {
+      nav.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    });
   });
 
-  const nav = document.getElementById("mainNav");
-  const toggle = document.getElementById("navToggle");
-  nav.classList.remove("open");
-  toggle.setAttribute("aria-expanded", "false");
+  const sections = document.querySelectorAll("main section[id]");
+  const navLinks = document.querySelectorAll("#navigation a");
+
+  window.addEventListener("scroll", () => {
+    let current = "home";
+    sections.forEach((sec) => {
+      if (window.scrollY >= sec.offsetTop - 130) {
+        current = sec.id;
+      }
+    });
+    navLinks.forEach((link) => {
+      link.classList.toggle("active", link.getAttribute("href") === `#${current}`);
+    });
+  });
 }
 
-function handleHashChange() {
-  const hash = (window.location.hash || "#home").replace("#", "");
-  switchView(hash);
-}
-
-// ---- Home Inventory & Stats ----
+// ---- Inventory & Hero Donor Card ----
 function computeMockInventory() {
   const countsByType = {};
   ALL_BLOOD_TYPES.forEach((t) => (countsByType[t] = 0));
@@ -195,37 +204,52 @@ function computeMockInventory() {
   };
 }
 
-function renderInventoryData({ countsByType, stats }) {
-  const stockGrid = document.getElementById("stockGrid");
-  stockGrid.innerHTML = ALL_BLOOD_TYPES.map((type) => {
+function updateSelectedBloodDisplay(bloodType) {
+  selectedBloodType = bloodType;
+  const count = Number(currentInventory?.countsByType?.[bloodType] || 0);
+  const unitLabel = `${count} ${count === 1 ? "unit" : "units"} available in banks`;
+
+  document.getElementById("heroSelectedType").textContent = bloodType;
+  document.getElementById("heroSelectedUnits").textContent = unitLabel;
+
+  document.getElementById("bloodFeedback").textContent =
+    `Selected ${bloodType} (${unitLabel}). All blood groups can make a difference.`;
+
+  document.querySelectorAll("#bloodGrid button").forEach((btn) => {
+    btn.classList.toggle("selected", btn.dataset.blood === bloodType);
+  });
+}
+
+function renderInventoryData(inventory) {
+  currentInventory = inventory;
+  const { countsByType, stats } = inventory;
+
+  const bloodGrid = document.getElementById("bloodGrid");
+  bloodGrid.innerHTML = ALL_BLOOD_TYPES.map((type) => {
     const count = Number(countsByType?.[type] || 0);
-    const barClass = count === 0 ? "bar-critical" : count === 1 ? "bar-low" : "bar-healthy";
+    const isSelected = type === selectedBloodType ? "selected" : "";
     return `
-      <div class="stock-item">
-        <div class="stock-type">${type}</div>
-        <div class="stock-units">${count} ${count === 1 ? "unit" : "units"}</div>
-        <div class="stock-bar"><span class="${barClass}"></span></div>
-      </div>
+      <button type="button" class="${isSelected}" data-blood="${type}">
+        <span>${type}</span>
+        <small>${count} ${count === 1 ? "unit" : "units"}</small>
+      </button>
     `;
   }).join("");
 
-  const statsRow = document.getElementById("homeStats");
-  statsRow.innerHTML = `
-    <div class="stat-box">
-      <div class="stat-value">${stats.trackedDonations}</div>
-      <div class="stat-label">Tracked Donations (ISBT 128)</div>
+  updateSelectedBloodDisplay(selectedBloodType);
+
+  document.getElementById("homeStats").innerHTML = `
+    <div>
+      <h2>${stats.trackedDonations} tracked donations</h2>
+      <p>Every unit carries a unique ISBT 128 code</p>
     </div>
-    <div class="stat-box">
-      <div class="stat-value">${stats.availableComponents}</div>
-      <div class="stat-label">Components Available in Banks</div>
+    <div>
+      <h2>${stats.availableComponents} units in banks</h2>
+      <p>${stats.totalComponents} total components processed &amp; screened</p>
     </div>
-    <div class="stat-box">
-      <div class="stat-value">${stats.transfusedComponents}</div>
-      <div class="stat-label">Patients Helped (Transfused)</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-value">${stats.totalComponents}</div>
-      <div class="stat-label">Total Components Processed</div>
+    <div>
+      <h2>${stats.transfusedComponents} patients helped</h2>
+      <p>Your first step can mean everything</p>
     </div>
   `;
 }
@@ -240,19 +264,20 @@ async function loadHomeDashboard() {
         useLiveApi = true;
         if (badge) {
           badge.textContent = "Live Supabase";
-          badge.classList.add("pill-success");
+          badge.classList.add("live");
         }
         renderInventoryData(data);
         return;
       }
     } catch {
-      // Fallback to local mock data if Workers/Supabase are not configured yet
+      // Fall back to local mock dataset when running offline or before backend key is set
     }
   }
 
   useLiveApi = false;
   if (badge) {
     badge.textContent = "Local Mock";
+    badge.classList.remove("live");
   }
   renderInventoryData(computeMockInventory());
 }
@@ -261,11 +286,11 @@ async function loadHomeDashboard() {
 function getStatusBadge(status) {
   switch (status) {
     case "Available":
-      return `<span class="pill pill-info">Available in Blood Bank</span>`;
+      return `<span class="pill pill-neutral">Available in Blood Bank</span>`;
     case "Transfused":
       return `<span class="pill pill-success">Transfused (Helped a Patient)</span>`;
     case "Dispatched":
-      return `<span class="pill pill-info">Dispatched to Hospital</span>`;
+      return `<span class="pill pill-neutral">Dispatched to Hospital</span>`;
     case "Quarantine":
       return `<span class="pill pill-warning">Testing (Quarantine)</span>`;
     case "Discarded":
@@ -320,7 +345,7 @@ async function renderDonationResult(codeInput) {
   }
 
   if (useLiveApi) {
-    container.innerHTML = `<div class="card"><p class="muted-text" style="margin:0;">Checking donation status securely...</p></div>`;
+    container.innerHTML = `<div class="donation-header"><p class="auth-description">Checking donation status securely...</p></div>`;
   }
 
   let donation;
@@ -339,31 +364,29 @@ async function renderDonationResult(codeInput) {
     container.innerHTML = `
       <div class="alert alert-warning">
         <strong>No donation found for code <code>${escapeHtml(cleanCode)}</code>.</strong>
-        <p class="muted-text" style="margin: 0.4rem 0 0;">Please double-check the access code on your donation slip or try one of the sample codes above.</p>
+        <p style="margin-top: 6px;">Please double-check the access code on your donation slip or try one of the sample codes above.</p>
       </div>
     `;
     return;
   }
 
-  // Privacy & Medical Ethics Rule: Never display infectious marker details online.
+  // Privacy & Medical Ethics Rule: Never expose infectious test details online.
   if (!donation.isSafeForRelease) {
     container.innerHTML = `
-      <div class="card">
-        <div class="donation-summary">
-          <div>
-            <span class="pill pill-warning">Action Required</span>
-            <h2 style="margin: 0.5rem 0 0.25rem;">Please Contact Your Blood Center</h2>
-            <p class="muted-text" style="margin: 0;">
-              For your privacy and medical safety, detailed laboratory results requiring follow-up are never displayed online.
-              Please contact <strong>${escapeHtml(donation.centerName)}</strong> (${escapeHtml(donation.centerCity)}) for a confidential consultation.
-            </p>
+      <div class="donation-header">
+        <div>
+          <span class="pill pill-warning">Action Required</span>
+          <h3 style="margin: 8px 0 6px; font-size: 20px;">Please Contact Your Blood Center</h3>
+          <p class="auth-description">
+            For your privacy and medical safety, detailed laboratory results requiring follow-up are never displayed online.
+            Please contact <strong>${escapeHtml(donation.centerName)}</strong> (${escapeHtml(donation.centerCity)}) for a confidential consultation.
+          </p>
+          <div class="meta-list">
+            <span><strong>Donation Date:</strong> ${escapeHtml(donation.donationDate)}</span>
+            <span><strong>Center:</strong> ${escapeHtml(donation.centerCity)}</span>
           </div>
-          <span class="pill pill-neutral">DIN: ${escapeHtml(donation.dinIsbt128)}</span>
         </div>
-        <div class="meta-list">
-          <span><strong>Donation Date:</strong> ${escapeHtml(donation.donationDate)}</span>
-          <span><strong>Center:</strong> ${escapeHtml(donation.centerCity)}</span>
-        </div>
+        <span class="pill pill-neutral">DIN: ${escapeHtml(donation.dinIsbt128)}</span>
       </div>
     `;
     return;
@@ -382,26 +405,24 @@ async function renderDonationResult(codeInput) {
       return `<div class="${cls}">${step.label}</div>`;
     }).join("");
 
-    const canSimulateTransfusion = comp.status === "Available";
-    const simulateButton = canSimulateTransfusion
-      ? `<button type="button" class="btn btn-secondary btn-sm" data-simulate-component="${comp.id}" data-code="${escapeHtml(donation.publicAccessCode)}">Simulate Hospital Transfusion</button>`
+    const simulateButton = comp.status === "Available"
+      ? `<button type="button" class="secondary-btn btn-sm" data-simulate-component="${comp.id}" data-code="${escapeHtml(donation.publicAccessCode)}">Simulate Hospital Transfusion</button>`
       : "";
 
-    const patientNotice =
-      comp.status === "Transfused"
-        ? `<div class="alert alert-success" style="margin-top: 0.75rem;">
-             <strong>Thank you!</strong> This component was transfused${comp.transfusedAt ? ` on <strong>${escapeHtml(comp.transfusedAt)}</strong>` : ""}${comp.hospitalCity ? ` in <strong>${escapeHtml(comp.hospitalCity)}</strong>` : ""} and helped save a patient's life.
-           </div>`
-        : "";
+    const patientNotice = comp.status === "Transfused"
+      ? `<div class="alert alert-success" style="margin-top: 12px;">
+           <strong>Thank you!</strong> This component was transfused${comp.transfusedAt ? ` on <strong>${escapeHtml(comp.transfusedAt)}</strong>` : ""}${comp.hospitalCity ? ` in <strong>${escapeHtml(comp.hospitalCity)}</strong>` : ""} and helped save a patient's life.
+         </div>`
+      : "";
 
     return `
       <div class="component-card">
         <div class="component-header">
           <div>
             <strong>${escapeHtml(comp.componentType)}</strong>
-            <div class="muted-text">ISBT Product: <code>${escapeHtml(comp.isbtProductCode)}</code> • ${comp.volumeMl} ml • Storage: ${escapeHtml(comp.storageTemp)}</div>
+            <div class="auth-description" style="font-size: 12px;">ISBT Product: <code>${escapeHtml(comp.isbtProductCode)}</code> • ${comp.volumeMl} ml • ${escapeHtml(comp.storageTemp)}</div>
           </div>
-          <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             ${getStatusBadge(comp.status)}
             ${simulateButton}
           </div>
@@ -425,38 +446,36 @@ async function renderDonationResult(codeInput) {
     : `Confirm last 4 phone digits (demo: ${donation.phoneLast4})`;
 
   const smsActionHtml = donation.smsOptIn
-    ? `<p class="muted-text" style="margin: 0.5rem 0 0;">You are opted in to receive an anonymized notification when a component from this donation is transfused or after 60 days.</p>`
+    ? `<p class="auth-description" style="margin-top: 8px; font-size: 13px;">You are opted in to receive an anonymized TextBee SMS when your blood is transfused and after 60 days.</p>`
     : `<form id="smsOptInForm" class="sms-form" data-code="${escapeHtml(donation.publicAccessCode)}">
          <input type="text" id="phoneLast4Input" maxlength="4" pattern="[0-9]{4}" placeholder="${escapeHtml(phonePlaceholder)}" required />
-         <button type="submit" class="btn btn-primary btn-sm">Enable Alerts</button>
+         <button type="submit" class="primary-btn btn-sm">Enable SMS Alerts</button>
        </form>`;
 
   container.innerHTML = `
-    <div class="card">
-      <div class="donation-summary">
-        <div>
-          <span class="pill pill-success">Verified Safe Donation</span>
-          <h2 style="margin: 0.5rem 0 0.25rem;">${escapeHtml(donation.donationType)} — Blood Group ${escapeHtml(donation.bloodType)}</h2>
-          <p class="muted-text" style="margin: 0;">${escapeHtml(donation.centerName)}</p>
+    <div class="donation-header">
+      <div>
+        <span class="pill pill-success">Verified Safe Donation</span>
+        <h3 style="margin: 8px 0 4px; font-size: 20px;">${escapeHtml(donation.donationType)} — Blood Group ${escapeHtml(donation.bloodType)}</h3>
+        <p class="auth-description">${escapeHtml(donation.centerName)}</p>
+        <div class="meta-list">
+          <span><strong>Donation Date:</strong> ${escapeHtml(donation.donationDate)}</span>
+          <span><strong>Access Code:</strong> <code>${escapeHtml(donation.publicAccessCode)}</code></span>
+          <span><strong>Components:</strong> ${components.length}</span>
         </div>
-        <span class="pill pill-neutral">DIN: ${escapeHtml(donation.dinIsbt128)}</span>
       </div>
-      <div class="meta-list">
-        <span><strong>Donation Date:</strong> ${escapeHtml(donation.donationDate)}</span>
-        <span><strong>Access Code:</strong> <code>${escapeHtml(donation.publicAccessCode)}</code></span>
-        <span><strong>Components Produced:</strong> ${components.length}</span>
-      </div>
+      <span class="pill pill-neutral">DIN: ${escapeHtml(donation.dinIsbt128)}</span>
     </div>
 
     ${componentsHtml}
 
-    <div class="card sms-box">
-      <div class="card-header-row">
-        <h3 style="margin:0;">Notifications When Your Blood Helps Someone</h3>
+    <div class="sms-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <h3 style="font-size: 16px;">SMS Notification When Your Blood Helps Someone</h3>
         ${smsStatusText}
       </div>
-      <p class="muted-text" style="margin: 0.4rem 0 0;">
-        For GDPR &amp; patient privacy, notifications never contain hospital ward details, timestamps, or recipient identity.
+      <p class="auth-description" style="margin-top: 6px; font-size: 13px;">
+        For GDPR &amp; patient privacy, SMS messages never contain hospital wards, timestamps, or recipient identity.
       </p>
       ${smsActionHtml}
     </div>
@@ -471,9 +490,8 @@ function calculateEligibility({ isFirstTime, lastDateStr, sex, hbValue }) {
   if (hbValue && hbValue < minHb) {
     output.innerHTML = `
       <span class="pill pill-warning">Temporary Deferral Recommended</span>
-      <h3 style="margin-top:0.75rem;">Hemoglobin Below Minimum</h3>
-      <p>Your entered hemoglobin (<strong>${hbValue} g/L</strong>) is below the required minimum of <strong>${minHb} g/L</strong> for ${sex === "F" ? "females" : "males"}.</p>
-      <p class="muted-text">Consult your physician and focus on iron-rich nutrition before your next screening.</p>
+      <h3>Hemoglobin Below Minimum</h3>
+      <p class="auth-description">Your entered hemoglobin (<strong>${hbValue} g/L</strong>) is below the required minimum of <strong>${minHb} g/L</strong> for ${sex === "F" ? "females" : "males"}.</p>
     `;
     return;
   }
@@ -481,8 +499,8 @@ function calculateEligibility({ isFirstTime, lastDateStr, sex, hbValue }) {
   if (isFirstTime) {
     output.innerHTML = `
       <span class="pill pill-success">Eligible Today</span>
-      <h3 style="margin-top:0.75rem;">Welcome, First-Time Donor!</h3>
-      <p>Assuming you meet general health criteria (age 18–65, weight ≥ 50 kg, min ${minHb} g/L Hb), you can donate today at your nearest blood center.</p>
+      <h3>Welcome, First-Time Donor!</h3>
+      <p class="auth-description">Assuming you meet general health criteria (age 18–65, weight ≥ 50 kg, min ${minHb} g/L Hb), you can donate today at your nearest center.</p>
     `;
     return;
   }
@@ -490,7 +508,7 @@ function calculateEligibility({ isFirstTime, lastDateStr, sex, hbValue }) {
   if (!lastDateStr) {
     output.innerHTML = `
       <span class="pill pill-warning">Missing Date</span>
-      <p style="margin-top:0.6rem;">Please select your last donation date or click <em>"I am a first-time donor"</em>.</p>
+      <p class="auth-description" style="margin-top: 10px;">Please select your last donation date or click <em>"First-time donor"</em>.</p>
     `;
     return;
   }
@@ -508,7 +526,7 @@ function calculateEligibility({ isFirstTime, lastDateStr, sex, hbValue }) {
   if (diffDays < 0) {
     output.innerHTML = `
       <span class="pill pill-warning">Invalid Date</span>
-      <p style="margin-top:0.6rem;">The last donation date cannot be in the future.</p>
+      <p class="auth-description" style="margin-top: 10px;">The last donation date cannot be in the future.</p>
     `;
     return;
   }
@@ -516,15 +534,15 @@ function calculateEligibility({ isFirstTime, lastDateStr, sex, hbValue }) {
   if (remaining <= 0) {
     output.innerHTML = `
       <span class="pill pill-success">Eligible Today</span>
-      <h3 style="margin-top:0.75rem;">60-Day Interval Completed</h3>
-      <p>It has been <strong>${diffDays} days</strong> since your last whole blood donation (${lastDateStr}). You are eligible to donate again!</p>
+      <h3>60-Day Interval Completed</h3>
+      <p class="auth-description">It has been <strong>${diffDays} days</strong> since your last whole blood donation (${lastDateStr}). You are eligible to donate again!</p>
     `;
   } else {
     const formattedNext = nextEligible.toISOString().slice(0, 10);
     output.innerHTML = `
-      <span class="pill pill-info">${remaining} Days Remaining</span>
-      <h3 style="margin-top:0.75rem;">Next Eligible Date: ${formattedNext}</h3>
-      <p>Bulgarian law requires at least <strong>60 days</strong> between whole blood donations (${diffDays}/60 days completed).</p>
+      <span class="pill pill-danger">${remaining} Days Remaining</span>
+      <h3>Next Eligible Date: ${formattedNext}</h3>
+      <p class="auth-description">Bulgarian law requires at least <strong>60 days</strong> between whole blood donations (${diffDays}/60 days completed).</p>
     `;
   }
 }
@@ -550,22 +568,14 @@ function escapeHtml(value) {
 
 // ---- Event Wiring ----
 document.addEventListener("DOMContentLoaded", () => {
+  setupNavigation();
   loadHomeDashboard();
-  handleHashChange();
-  window.addEventListener("hashchange", handleHashChange);
-
-  const navToggle = document.getElementById("navToggle");
-  const mainNav = document.getElementById("mainNav");
-  navToggle.addEventListener("click", () => {
-    const isOpen = mainNav.classList.toggle("open");
-    navToggle.setAttribute("aria-expanded", String(isOpen));
-  });
 
   document.getElementById("heroLookupForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const code = document.getElementById("heroCodeInput").value.trim();
     document.getElementById("checkCodeInput").value = code;
-    window.location.hash = "#check";
+    document.getElementById("check").scrollIntoView({ behavior: "smooth" });
     renderDonationResult(code);
   });
 
@@ -576,6 +586,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.addEventListener("click", async (e) => {
+    const bloodBtn = e.target.closest("#bloodGrid button[data-blood]");
+    if (bloodBtn) {
+      updateSelectedBloodDisplay(bloodBtn.dataset.blood);
+      return;
+    }
+
     const sampleBtn = e.target.closest("[data-sample-code]");
     if (sampleBtn) {
       const code = sampleBtn.dataset.sampleCode;
@@ -605,11 +621,9 @@ document.addEventListener("DOMContentLoaded", () => {
           await renderDonationResult(code);
           let toastMsg = "Component marked Transfused in Supabase!";
           if (result.smsQueued) {
-            if (result.smsDispatch?.sent > 0) {
-              toastMsg = "Component marked Transfused & SMS sent via TextBee!";
-            } else {
-              toastMsg = "Component marked Transfused & SMS queued in Supabase (dry-run mode).";
-            }
+            toastMsg = result.smsDispatch?.sent > 0
+              ? "Component marked Transfused & SMS sent via TextBee!"
+              : "Component marked Transfused & SMS queued in Supabase (dry-run mode).";
           }
           showToast(toastMsg);
         } catch (err) {
@@ -628,11 +642,11 @@ document.addEventListener("DOMContentLoaded", () => {
         renderInventoryData(computeMockInventory());
         renderDonationResult(code);
 
-        if (donation.smsOptIn) {
-          showToast(`SMS queued: "Thank you! Your ${comp.componentType} just helped a patient."`);
-        } else {
-          showToast("Simulated transfusion recorded. Enable alerts below to test notifications.");
-        }
+        showToast(
+          donation.smsOptIn
+            ? `SMS queued: "Thank you! Your ${comp.componentType} just helped a patient."`
+            : "Simulated transfusion recorded. Enable alerts below to test notifications."
+        );
       }
     }
   });
@@ -656,7 +670,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
           }
           await renderDonationResult(code);
-          showToast("Notifications enabled in Supabase!");
+          showToast("SMS notifications enabled in Supabase!");
         } catch (err) {
           showToast(err.message || "Request failed.");
         }

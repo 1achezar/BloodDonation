@@ -3,250 +3,298 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blood Donation — Track Your Gift & Save Lives</title>
-  <meta name="description" content="Check the real-time status of your blood donation using your access code, explore donor benefits, and receive notifications when your gift helps a patient." />
+  <meta name="description" content="Blood Donation connects voluntary blood donors with patients in need. Track your donation code, explore blood bank stock, and enable SMS notifications." />
+  <title>Blood Donation — Give Blood. Keep Life Going.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#home" class="brand" data-nav="home" aria-label="Blood Donation Home">
-        <span class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-            <path d="M12 2.2C12 2.2 5 10.1 5 14.8C5 18.8 8.1 22 12 22C15.9 22 19 18.8 19 14.8C19 10.1 12 2.2 12 2.2ZM10.4 18.2C8.9 17.7 7.9 16.3 7.9 14.7C7.9 14.3 8.2 14 8.6 14C9 14 9.3 14.3 9.3 14.7C9.3 15.7 9.9 16.5 10.8 16.9C11.2 17 11.4 17.4 11.3 17.8C11.1 18.1 10.8 18.3 10.4 18.2Z"/>
-          </svg>
-        </span>
-        <span class="brand-text">
-          <strong>Blood Donation</strong>
-          <small>Donation Tracker &amp; Donor Portal</small>
-        </span>
-      </a>
+  <header>
+    <div class="navbar">
+      <a href="#home" class="logo"><span>+</span> Blood Donation</a>
 
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-
-      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
-        <a href="#home" class="nav-link active" data-nav="home">Home</a>
-        <a href="#check" class="nav-link" data-nav="check">Check Donation</a>
-        <a href="#benefits" class="nav-link" data-nav="benefits">Donor Benefits</a>
-        <span id="modeBadge" class="demo-badge" title="Automatically switches to Live Supabase when hosted on Cloudflare Pages">Local Mock</span>
+      <nav id="navigation" aria-label="Primary Navigation">
+        <a class="active" href="#home">Home</a>
+        <a href="#check">Check Donation</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#benefits">Benefits</a>
       </nav>
+
+      <div class="nav-buttons">
+        <span id="modeBadge" class="mode-pill" title="Switches automatically to Live Supabase on Cloudflare Pages">Local Mock</span>
+        <a class="primary-btn small-btn" href="#check">Track Donation</a>
+      </div>
+
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
     </div>
   </header>
 
   <main>
-    <!-- ==================== HOME VIEW ==================== -->
-    <section id="view-home" class="view active" aria-labelledby="home-title">
-      <div class="hero">
-        <div class="container hero-grid">
-          <div class="hero-copy">
-            <span class="eyebrow">ISBT 128 Traceability • Anonymized &amp; Secure</span>
-            <h1 id="home-title">Follow the journey of your blood donation.</h1>
-            <p class="hero-lead">
-              Every 450 ml donation can help up to three patients. Enter the access code from your donation slip to see whether your blood is being tested, stored in a blood bank, or already used to save a life.
-            </p>
+    <!-- ==================== HERO ==================== -->
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <div class="hero-text">
+          <p class="upper-text">GIVE BLOOD. KEEP LIFE GOING.</p>
+          <h1>Someone's tomorrow<br />begins with you.</h1>
+          <p class="description">
+            Connect with a cause that lives inside all of us. Enter the access code from your donation slip to see whether your blood is in testing, stored in a blood bank, or already helping a patient.
+          </p>
 
-            <form id="heroLookupForm" class="lookup-bar" autocomplete="off">
-              <label for="heroCodeInput" class="sr-only">Donation Access Code</label>
-              <input
-                id="heroCodeInput"
-                type="text"
-                placeholder="Enter access code (e.g. NCTH-9912-AX71-883K)"
-                required
-              />
-              <button type="submit" class="btn btn-primary">Track My Donation</button>
-            </form>
+          <form id="heroLookupForm" class="hero-lookup" autocomplete="off">
+            <label for="heroCodeInput" class="sr-only">Donation Access Code</label>
+            <input
+              id="heroCodeInput"
+              type="text"
+              placeholder="Enter access code (e.g. NCTH-9912-AX71-883K)"
+              required
+            />
+            <button type="submit" class="primary-btn">Track My Donation</button>
+          </form>
 
-            <div class="hero-actions">
-              <a href="#check" class="text-link" data-nav="check">Try sample access codes →</a>
-              <a href="#benefits" class="text-link" data-nav="benefits">Explore donor benefits →</a>
-            </div>
+          <div class="hero-buttons">
+            <a href="#check" class="text-btn">Try sample codes →</a>
+            <a href="#benefits" class="text-btn">Discover why it matters →</a>
           </div>
 
-          <div class="hero-card">
-            <div class="card-header-row">
-              <h2>Blood Bank Stock Barometer</h2>
-              <span class="pill pill-neutral">Live Mock Inventory</span>
-            </div>
-            <p class="muted-text">
-              Aggregated anonymous availability across blood centers (from <code>v_available_inventory</code>).
-            </p>
-            <div id="stockGrid" class="stock-grid"></div>
-            <p class="stock-legend">
-              <span><i class="dot dot-critical"></i> Critical (0 units)</span>
-              <span><i class="dot dot-low"></i> Low (1 unit)</span>
-              <span><i class="dot dot-healthy"></i> Healthy (2+ units)</span>
-            </p>
+          <div class="hero-note">
+            ALL BLOOD TYPES. ONE SHARED PURPOSE. • ISBT 128 TRACEABILITY
+          </div>
+        </div>
+
+        <div class="hero-image">
+          <div class="donor-card">
+            <h3>BLOOD DONATION</h3>
+            <small>LIVE BLOOD BANK STOCK</small>
+            <div class="blood-type" id="heroSelectedType">O+</div>
+            <p class="donor-card-units" id="heroSelectedUnits">Loading bank inventory...</p>
+            <hr />
+            <h3 style="margin-top: 14px;">Every type has its place.</h3>
+            <small>YOURS COULD MAKE THE DIFFERENCE.</small>
+          </div>
+          <div class="image-caption">
+            A little from you. So many more lives.
           </div>
         </div>
       </div>
-
-      <section class="section">
-        <div class="container">
-          <div class="stats-row" id="homeStats"></div>
-        </div>
-      </section>
-
-      <section class="section section-alt">
-        <div class="container">
-          <div class="section-heading">
-            <h2>How Your Donation Works</h2>
-            <p>Full vein-to-vein traceability while keeping both donor and patient identities strictly private.</p>
-          </div>
-          <div class="steps-grid">
-            <article class="info-card">
-              <span class="step-num">01</span>
-              <h3>Donate &amp; Receive Your Code</h3>
-              <p>After medical screening and a 10-minute donation, your unit gets a unique ISBT 128 DIN and a private lookup code.</p>
-            </article>
-            <article class="info-card">
-              <span class="step-num">02</span>
-              <h3>Mandatory Lab Screening</h3>
-              <p>Each donation is tested for ABO, RhD, Kell, HIV 1/2, Hepatitis B &amp; C, Syphilis, and NAT before leaving quarantine.</p>
-            </article>
-            <article class="info-card">
-              <span class="step-num">03</span>
-              <h3>Track &amp; Get Notified</h3>
-              <p>Watch each component—red blood cells, plasma, and platelets—reach hospitals and opt in for an SMS when it helps a patient.</p>
-            </article>
-          </div>
-        </div>
-      </section>
     </section>
 
-    <!-- ==================== CHECK DONATION VIEW ==================== -->
-    <section id="view-check" class="view" aria-labelledby="check-title" hidden>
-      <div class="container section">
-        <div class="section-heading">
-          <span class="eyebrow">Public Donor Portal</span>
-          <h1 id="check-title">Check Your Donation Status</h1>
-          <p>Enter the personal access code printed on your donor slip. No personal ID (EGN) or patient identity is ever exposed.</p>
+    <!-- ==================== WINE PROMISE & STATS STRIP ==================== -->
+    <section class="promise" aria-label="Live Donation Impact">
+      <div class="promise-container" id="homeStats">
+        <div>
+          <h2>Every type</h2>
+          <p>has its role — loading tracked donations...</p>
         </div>
+        <div>
+          <h2>One community</h2>
+          <p>united by care — loading bank units...</p>
+        </div>
+        <div>
+          <h2>Your first step</h2>
+          <p>can mean everything — loading lives helped...</p>
+        </div>
+      </div>
+    </section>
 
-        <div class="card search-panel">
-          <form id="checkLookupForm" class="lookup-bar" autocomplete="off">
-            <label for="checkCodeInput" class="sr-only">Access Code</label>
-            <input
-              id="checkCodeInput"
-              type="text"
-              placeholder="e.g. NCTH-9912-AX71-883K"
-              required
-            />
-            <button type="submit" class="btn btn-primary">Check Status</button>
-          </form>
+    <!-- ==================== CHECK DONATION PORTAL ==================== -->
+    <section class="section" id="check">
+      <p class="upper-text">PUBLIC DONOR PORTAL</p>
+      <h2 class="section-title">Check your donation status.</h2>
+      <p class="section-subtitle">
+        Follow each blood component—red blood cells, plasma, and platelets—from collection to hospital care. No national ID (EGN) or patient identity is ever exposed.
+      </p>
 
-          <div class="sample-codes">
-            <span class="sample-label">Demo codes from <code>seed.sql</code>:</span>
-            <button type="button" class="chip" data-sample-code="NCTH-9912-AX71-883K">NCTH-9912-AX71-883K (Available)</button>
-            <button type="button" class="chip" data-sample-code="NCTH-7741-KP09-441M">NCTH-7741-KP09-441M (Transfused)</button>
-            <button type="button" class="chip" data-sample-code="NCTH-5530-MN44-219Q">NCTH-5530-MN44-219Q (Platelets)</button>
-            <button type="button" class="chip" data-sample-code="NCTH-1102-ZZ99-772P">NCTH-1102-ZZ99-772P (Privacy Rule)</button>
-          </div>
+      <div class="auth-card check-panel">
+        <form id="checkLookupForm" class="check-form" autocomplete="off">
+          <label for="checkCodeInput" class="sr-only">Access Code</label>
+          <input
+            id="checkCodeInput"
+            type="text"
+            placeholder="Enter your donation code (e.g. NCTH-9912-AX71-883K)"
+            required
+          />
+          <button type="submit" class="primary-btn">Check Status</button>
+        </form>
+
+        <div class="sample-codes">
+          <span class="sample-label">Sample codes:</span>
+          <button type="button" class="chip" data-sample-code="NCTH-9912-AX71-883K">NCTH-9912-AX71-883K (Available)</button>
+          <button type="button" class="chip" data-sample-code="NCTH-7741-KP09-441M">NCTH-7741-KP09-441M (Transfused)</button>
+          <button type="button" class="chip" data-sample-code="NCTH-5530-MN44-219Q">NCTH-5530-MN44-219Q (Platelets)</button>
+          <button type="button" class="chip" data-sample-code="NCTH-1102-ZZ99-772P">NCTH-1102-ZZ99-772P (Privacy Rule)</button>
         </div>
 
         <div id="lookupResult" class="lookup-result"></div>
       </div>
     </section>
 
-    <!-- ==================== BENEFITS VIEW ==================== -->
-    <section id="view-benefits" class="view" aria-labelledby="benefits-title" hidden>
-      <div class="container section">
-        <div class="section-heading">
-          <span class="eyebrow">Why Donate Blood?</span>
-          <h1 id="benefits-title">Benefits for Donors &amp; Community</h1>
-          <p>Blood donation saves lives in emergencies and surgeries—and comes with clear health and legal benefits for you.</p>
+    <!-- ==================== HOW IT WORKS ==================== -->
+    <section class="steps section" id="how-it-works">
+      <p class="upper-text">THE FIRST STEP IS SIMPLE</p>
+      <h2>A little time. A meaningful difference.</h2>
+      <div class="steps-container">
+        <div class="step-card">
+          <span>01</span>
+          <h3>Donate &amp; receive your code</h3>
+          <p>After your medical screening and 10-minute donation, your blood unit gets a unique ISBT 128 DIN and private access code.</p>
+        </div>
+        <div class="step-card">
+          <span>02</span>
+          <h3>Mandatory lab screening</h3>
+          <p>Every unit is tested for ABO, RhD, Kell, HIV 1/2, Hepatitis B &amp; C, Syphilis, and NAT before leaving quarantine.</p>
+        </div>
+        <div class="step-card">
+          <span>03</span>
+          <h3>Track &amp; get notified</h3>
+          <p>Watch your components move to hospitals and receive an anonymized SMS via TextBee when your blood helps a patient.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE BLOOD STOCK SECTION ==================== -->
+    <section class="blood-section" id="stock">
+      <div class="blood-content">
+        <div>
+          <p class="upper-text">YOU BELONG HERE</p>
+          <h2>Different groups.<br />The same chance to help.</h2>
+          <p>
+            Select a blood type to inspect live available units across blood centers. You don't even need to know your type before your first visit—our transfusion team checks it for free.
+          </p>
+          <a class="primary-btn inline-btn" href="#benefits">Check 60-day eligibility →</a>
         </div>
 
-        <div class="benefits-grid">
-          <article class="card benefit-card">
-            <div class="benefit-icon" aria-hidden="true">🩺</div>
-            <h3>Free Comprehensive Lab Screening</h3>
-            <p>Every donation includes complimentary laboratory testing for blood group (ABO/RhD/Kell), HIV 1/2, Hepatitis B (HBsAg), Hepatitis C, and Syphilis.</p>
-          </article>
-
-          <article class="card benefit-card">
-            <div class="benefit-icon" aria-hidden="true">❤️</div>
-            <h3>Mini Health Check Before Every Visit</h3>
-            <p>A transfusion physician checks your hemoglobin level, blood pressure, pulse, weight, and general fitness before you donate.</p>
-          </article>
-
-          <article class="card benefit-card">
-            <div class="benefit-icon" aria-hidden="true">🧬</div>
-            <h3>Supports Blood Cell Renewal</h3>
-            <p>Donating stimulates your bone marrow to produce fresh red blood cells and helps regulate excess iron levels in regular donors.</p>
-          </article>
-
-          <article class="card benefit-card">
-            <div class="benefit-icon" aria-hidden="true">📅</div>
-            <h3>2 Days of Paid Leave (Bulgarian Law)</h3>
-            <p>Under the Bulgarian Labor Code and Blood Act, employed donors are entitled to paid leave on the day of donation plus one additional recovery day.</p>
-          </article>
-
-          <article class="card benefit-card">
-            <div class="benefit-icon" aria-hidden="true">🍎</div>
-            <h3>Refreshments &amp; Donor Certificate</h3>
-            <p>Centers provide hydrating drinks, restorative snacks/vouchers after donation, and an official medical certificate for your employer or university.</p>
-          </article>
-
-          <article class="card benefit-card">
-            <div class="benefit-icon" aria-hidden="true">🤝</div>
-            <h3>1 Donation = Up to 3 Lives Helped</h3>
-            <p>Whole blood is separated into red blood cells, fresh frozen plasma, and platelets—allowing a single donation to support multiple patients.</p>
-          </article>
+        <div>
+          <div class="blood-grid" id="bloodGrid"></div>
+          <p id="bloodFeedback" class="blood-feedback">
+            Selected O+. All blood groups make a difference.
+          </p>
         </div>
+      </div>
+    </section>
 
-        <div class="card calculator-card">
-          <div class="calc-grid">
-            <div>
-              <h2>60-Day Next Donation Calculator</h2>
-              <p class="muted-text">
-                Bulgarian regulations require at least <strong>60 days</strong> between whole blood donations, and minimum hemoglobin of <strong>125 g/L</strong> (female) or <strong>135 g/L</strong> (male).
-              </p>
-              <form id="eligibilityForm" class="calc-form">
-                <div class="form-row">
-                  <label for="lastDonationDate">Last Whole Blood Donation Date</label>
-                  <input type="date" id="lastDonationDate" />
+    <!-- ==================== DONOR BENEFITS & 60-DAY CALCULATOR ==================== -->
+    <section class="section" id="benefits">
+      <p class="upper-text">WHY DONATE BLOOD</p>
+      <h2 class="section-title">Benefits for you &amp; your community.</h2>
+      <p class="section-subtitle">
+        Donating blood saves lives in emergencies and surgeries—and comes with free health insights and legal benefits under Bulgarian law.
+      </p>
+
+      <div class="steps-container benefits-grid">
+        <div class="step-card">
+          <span>HEALTH 01</span>
+          <h3>Free lab screening</h3>
+          <p>Complimentary testing for blood group (ABO/RhD/Kell), HIV 1/2, Hepatitis B, Hepatitis C, and Syphilis on every visit.</p>
+        </div>
+        <div class="step-card">
+          <span>HEALTH 02</span>
+          <h3>Pre-donation checkup</h3>
+          <p>A transfusion physician checks your hemoglobin, blood pressure, pulse, and temperature before you donate.</p>
+        </div>
+        <div class="step-card">
+          <span>HEALTH 03</span>
+          <h3>Blood cell renewal</h3>
+          <p>Donating stimulates your bone marrow to produce fresh red blood cells and helps regulate excess iron levels.</p>
+        </div>
+        <div class="step-card">
+          <span>LAW 04</span>
+          <h3>2 days paid leave</h3>
+          <p>Under the Bulgarian Labor Code and Blood Act, employed donors receive paid leave on donation day plus one recovery day.</p>
+        </div>
+        <div class="step-card">
+          <span>PERK 05</span>
+          <h3>Refreshments &amp; certificate</h3>
+          <p>Centers provide hydrating drinks, restorative snacks/vouchers, and an official medical certificate for work or university.</p>
+        </div>
+        <div class="step-card">
+          <span>IMPACT 06</span>
+          <h3>Up to 3 lives helped</h3>
+          <p>Whole blood separates into red blood cells, fresh frozen plasma, and platelets—helping multiple patients from one gift.</p>
+        </div>
+      </div>
+
+      <div class="auth-card calculator-card">
+        <div class="calc-grid">
+          <div>
+            <p class="upper-text" style="margin-bottom: 10px;">60-DAY RULE CALCULATOR</p>
+            <h2 style="font-size: 26px; margin-bottom: 10px;">When can I donate next?</h2>
+            <p class="auth-description">
+              Bulgarian regulations require at least <strong>60 days</strong> between whole blood donations, and minimum hemoglobin of <strong>125 g/L</strong> (female) or <strong>135 g/L</strong> (male).
+            </p>
+            <form id="eligibilityForm" class="auth-form">
+              <label for="lastDonationDate">Last Whole Blood Donation Date</label>
+              <input type="date" id="lastDonationDate" />
+
+              <div class="calc-row-inline">
+                <div>
+                  <label for="donorSex">Biological Sex</label>
+                  <select id="donorSex">
+                    <option value="M">Male (min 135 g/L Hb)</option>
+                    <option value="F">Female (min 125 g/L Hb)</option>
+                  </select>
                 </div>
-                <div class="form-row-inline">
-                  <div class="form-row">
-                    <label for="donorSex">Biological Sex</label>
-                    <select id="donorSex">
-                      <option value="M">Male (min 135 g/L Hb)</option>
-                      <option value="F">Female (min 125 g/L Hb)</option>
-                    </select>
-                  </div>
-                  <div class="form-row">
-                    <label for="donorHb">Last Hemoglobin (g/L, optional)</label>
-                    <input type="number" id="donorHb" min="50" max="220" placeholder="e.g. 142" />
-                  </div>
+                <div>
+                  <label for="donorHb">Last Hemoglobin (g/L, optional)</label>
+                  <input type="number" id="donorHb" min="50" max="220" placeholder="e.g. 142" />
                 </div>
-                <div class="form-actions">
-                  <button type="submit" class="btn btn-primary">Calculate Eligibility</button>
-                  <button type="button" id="firstTimeBtn" class="btn btn-secondary">I am a first-time donor</button>
-                </div>
-              </form>
-            </div>
-            <div id="eligibilityResult" class="calc-output">
-              <h3>Your Eligibility Result</h3>
-              <p class="muted-text">Select your last donation date or click <em>"I am a first-time donor"</em> to check when you can donate next.</p>
-            </div>
+              </div>
+
+              <div class="calc-actions">
+                <button type="submit" class="primary-btn">Calculate Eligibility</button>
+                <button type="button" id="firstTimeBtn" class="secondary-btn">First-time donor</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="eligibilityResult" class="calc-output">
+            <h3>Your Eligibility Result</h3>
+            <p class="auth-description">
+              Select your last donation date or click <em>"First-time donor"</em> to see if you can donate today.
+            </p>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- ==================== FINAL CRIMSON CTA ==================== -->
+    <section class="final-section">
+      <div>
+        <h2>Be the reason someone<br />believes in tomorrow.</h2>
+        <p>Track your gift, stay notified after 60 days, and inspire others to donate.</p>
+      </div>
+      <a class="white-btn" href="#check">Check Your Donation →</a>
+    </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
+  <footer>
+    <div class="footer-main">
       <div>
-        <strong>Blood Donation</strong> — 1:1 Database &amp; Portal Mock-up
-        <p class="muted-text">Modeled after Bulgarian ZKKK, Ordinances No. 9, 18, 29 &amp; ISBT 128. 100% synthetic data.</p>
+        <a href="#home" class="logo"><span>+</span> Blood Donation</a>
+        <p>A small gesture. A stronger connection.</p>
       </div>
+
       <div class="footer-links">
-        <a href="#home" data-nav="home">Home</a>
-        <a href="#check" data-nav="check">Check Donation</a>
-        <a href="#benefits" data-nav="benefits">Benefits</a>
+        <div>
+          <b>Explore</b>
+          <a href="#home">Home</a>
+          <a href="#check">Check Donation</a>
+          <a href="#how-it-works">How It Works</a>
+        </div>
+        <div>
+          <b>Donors</b>
+          <a href="#stock">Blood Stock</a>
+          <a href="#benefits">Benefits &amp; 60-Day Rule</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Blood Donation. Modeled after Bulgarian ZKKK &amp; ISBT 128 (100% synthetic data).</span>
+      <div>
+        <a href="#check">Anonymized Lookup</a>
+        <a href="#benefits">Donor Rights</a>
       </div>
     </div>
   </footer>
