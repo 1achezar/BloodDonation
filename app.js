@@ -299,17 +299,12 @@ function renderInventoryData(inventory) {
 }
 
 async function loadHomeDashboard() {
-  const badge = document.getElementById("modeBadge");
   if (window.location.protocol !== "file:") {
     try {
       const res = await fetch("/api/inventory", { headers: { Accept: "application/json" } });
       if (res.ok) {
         const data = await res.json();
         useLiveApi = true;
-        if (badge) {
-          badge.textContent = "Live Supabase";
-          badge.classList.add("live");
-        }
         renderInventoryData(data);
         return;
       }
@@ -319,10 +314,6 @@ async function loadHomeDashboard() {
   }
 
   useLiveApi = false;
-  if (badge) {
-    badge.textContent = "Local Mock";
-    badge.classList.remove("live");
-  }
   renderInventoryData(computeMockInventory());
 }
 
