@@ -111,14 +111,14 @@ header {
   font-weight: 800;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   white-space: nowrap;
 }
 
-.logo span {
-  color: var(--red);
-  font-size: 25px;
-  line-height: 1;
+.logo-icon {
+  height: 28px;
+  width: auto;
+  display: block;
 }
 
 nav {
