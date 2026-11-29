@@ -458,7 +458,7 @@ BEGIN
                 v_donor.id,
                 NEW.id,
                 v_donor.phone,
-                'Thank you! A blood component from your donation was just used to help a patient.'
+                'sms_event_notifications'
             )
             ON CONFLICT (component_id) DO UPDATE
             SET status = 'Pending',
