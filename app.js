@@ -127,6 +127,39 @@ const MOCK_DB = {
 
 const ALL_BLOOD_TYPES = ["A+", "B-", "O+", "AB-", "A-", "B+", "O-", "AB+"];
 
+const BG_LABELS = {
+  "Whole Blood (450 ml)": "Пълна кръв (450 мл)",
+  "Double Red Cells": "Двойни еритроцити",
+  "Apheresis Platelets": "Аферезни тромбоцити",
+  "Apheresis Plasma": "Аферезна плазма",
+  "Leukoreduced Red Blood Cells (RBC-LR)": "Обезлевкоцитени червени кръвни клетки (RBC-LR)",
+  "Red Blood Cells (RBC)": "Червени кръвни клетки (RBC)",
+  "Fresh Frozen Plasma (FFP)": "Прясно замразена плазма (FFP)",
+  "Apheresis Platelets (PLT-Aph)": "Аферезни тромбоцити (PLT-Aph)",
+  "Cryoprecipitate (CRYO)": "Криопреципитат (CRYO)",
+  "National Center of Transfusion Hematology (NCTH)": "Национален център по трансфузионна хематология (НЦТХ)",
+  "Blood Bank - Refrigerator A2": "Кръвна банка – Хладилник A2",
+  "Fridge-1 / Shelf A": "Хладилник 1 / Рафт A",
+  "Fridge-1 / Shelf B": "Хладилник 1 / Рафт B",
+  "Freezer-2 / Rack 4": "Фризер 2 / Стелаж 4",
+  "Blood Bank": "Кръвна банка",
+  "Dispatched": "Изпратена",
+  "Quarantine": "Карантина",
+  "Sofia": "София",
+  "Plovdiv": "Пловдив",
+  "Varna": "Варна",
+  "Pleven": "Плевен",
+  "Stara Zagora": "Стара Загора",
+  "+2°C to +6°C": "+2°C до +6°C",
+  "-25°C or below": "-25°C или по-ниска",
+  "+20°C to +24°C (Agitated)": "+20°C до +24°C (Разклащане)"
+};
+
+function tBg(value) {
+  if (!value) return "";
+  return BG_LABELS[value] || value;
+}
+
 const TIMELINE_STEPS = [
   { key: "Collected", label: "1. Взета" },
   { key: "Quarantine", label: "2. Лаб. изследвания" },
@@ -387,11 +420,11 @@ async function renderDonationResult(codeInput) {
           <h3 style="margin: 8px 0 6px; font-size: 20px;">Моля, свържете се с вашия кръвен център</h3>
           <p class="auth-description">
             За вашата поверителност и медицинска сигурност подробни лабораторни резултати, изискващи уточнение, никога не се показват онлайн.
-            Моля, свържете се с <strong>${escapeHtml(donation.centerName)}</strong> (${escapeHtml(donation.centerCity)}) за поверителна консултация.
+            Моля, свържете се с <strong>${escapeHtml(tBg(donation.centerName))}</strong> (${escapeHtml(tBg(donation.centerCity))}) за поверителна консултация.
           </p>
           <div class="meta-list">
             <span><strong>Дата на даряване:</strong> ${escapeHtml(donation.donationDate)}</span>
-            <span><strong>Център:</strong> ${escapeHtml(donation.centerCity)}</span>
+            <span><strong>Център:</strong> ${escapeHtml(tBg(donation.centerCity))}</span>
           </div>
         </div>
         <span class="pill pill-neutral">DIN: ${escapeHtml(donation.dinIsbt128)}</span>
@@ -419,7 +452,7 @@ async function renderDonationResult(codeInput) {
 
     const patientNotice = comp.status === "Transfused"
       ? `<div class="alert alert-success" style="margin-top: 12px;">
-           <strong>Благодарим Ви!</strong> Този компонент беше прелят${comp.transfusedAt ? ` на <strong>${escapeHtml(comp.transfusedAt)}</strong>` : ""}${comp.hospitalCity ? ` в <strong>${escapeHtml(comp.hospitalCity)}</strong>` : ""} и помогна за спасяването на човешки живот.
+           <strong>Благодарим Ви!</strong> Този компонент беше прелят${comp.transfusedAt ? ` на <strong>${escapeHtml(comp.transfusedAt)}</strong>` : ""}${comp.hospitalCity ? ` в <strong>${escapeHtml(tBg(comp.hospitalCity))}</strong>` : ""} и помогна за спасяването на човешки живот.
          </div>`
       : "";
 
@@ -427,8 +460,8 @@ async function renderDonationResult(codeInput) {
       <div class="component-card">
         <div class="component-header">
           <div>
-            <strong>${escapeHtml(comp.componentType)}</strong>
-            <div class="auth-description" style="font-size: 12px;">ISBT продукт: <code>${escapeHtml(comp.isbtProductCode)}</code> • ${comp.volumeMl} мл • ${escapeHtml(comp.storageTemp)}</div>
+            <strong>${escapeHtml(tBg(comp.componentType))}</strong>
+            <div class="auth-description" style="font-size: 12px;">ISBT продукт: <code>${escapeHtml(comp.isbtProductCode)}</code> • ${comp.volumeMl} мл • ${escapeHtml(tBg(comp.storageTemp))}</div>
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             ${getStatusBadge(comp.status)}
@@ -437,7 +470,7 @@ async function renderDonationResult(codeInput) {
         </div>
         <div class="timeline">${timelineHtml}</div>
         <div class="meta-list">
-          <span><strong>Локация:</strong> ${escapeHtml(comp.storageLocation)}</span>
+          <span><strong>Локация:</strong> ${escapeHtml(tBg(comp.storageLocation))}</span>
           <span><strong>Годно до:</strong> ${escapeHtml(comp.expiresAt)}</span>
         </div>
         ${patientNotice}
@@ -464,8 +497,8 @@ async function renderDonationResult(codeInput) {
     <div class="donation-header">
       <div>
         <span class="pill pill-success">Потвърдено безопасно дарение</span>
-        <h3 style="margin: 8px 0 4px; font-size: 20px;">${escapeHtml(donation.donationType)} — Кръвна група ${escapeHtml(donation.bloodType)}</h3>
-        <p class="auth-description">${escapeHtml(donation.centerName)}</p>
+        <h3 style="margin: 8px 0 4px; font-size: 20px;">${escapeHtml(tBg(donation.donationType))} — Кръвна група ${escapeHtml(donation.bloodType)}</h3>
+        <p class="auth-description">${escapeHtml(tBg(donation.centerName))}</p>
         <div class="meta-list">
           <span><strong>Дата на даряване:</strong> ${escapeHtml(donation.donationDate)}</span>
           <span><strong>Код за достъп:</strong> <code>${escapeHtml(donation.publicAccessCode)}</code></span>
