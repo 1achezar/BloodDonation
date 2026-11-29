@@ -128,11 +128,11 @@ const MOCK_DB = {
 const ALL_BLOOD_TYPES = ["A+", "B-", "O+", "AB-", "A-", "B+", "O-", "AB+"];
 
 const TIMELINE_STEPS = [
-  { key: "Collected", label: "1. Collected" },
-  { key: "Quarantine", label: "2. Lab Testing" },
-  { key: "Available", label: "3. In Blood Bank" },
-  { key: "Dispatched", label: "4. Sent to Hospital" },
-  { key: "Transfused", label: "5. Helped a Patient" }
+  { key: "Collected", label: "1. Взета" },
+  { key: "Quarantine", label: "2. Лаб. изследвания" },
+  { key: "Available", label: "3. В кръвен център" },
+  { key: "Dispatched", label: "4. Изпратена в болница" },
+  { key: "Transfused", label: "5. Помогна на пациент" }
 ];
 
 let useLiveApi = false;
@@ -294,15 +294,15 @@ async function loadHomeDashboard() {
 function getStatusBadge(status) {
   switch (status) {
     case "Available":
-      return `<span class="pill pill-neutral">Available in Blood Bank</span>`;
+      return `<span class="pill pill-neutral">Налична в кръвния център</span>`;
     case "Transfused":
-      return `<span class="pill pill-success">Transfused (Helped a Patient)</span>`;
+      return `<span class="pill pill-success">Прелята (Помогна на пациент)</span>`;
     case "Dispatched":
-      return `<span class="pill pill-neutral">Dispatched to Hospital</span>`;
+      return `<span class="pill pill-neutral">Изпратена в болница</span>`;
     case "Quarantine":
-      return `<span class="pill pill-warning">Testing (Quarantine)</span>`;
+      return `<span class="pill pill-warning">Изследвания (Карантина)</span>`;
     case "Discarded":
-      return `<span class="pill pill-danger">Discarded</span>`;
+      return `<span class="pill pill-danger">Бракувана</span>`;
     default:
       return `<span class="pill pill-neutral">${escapeHtml(status)}</span>`;
   }
@@ -353,7 +353,7 @@ async function renderDonationResult(codeInput) {
   }
 
   if (useLiveApi) {
-    container.innerHTML = `<div class="donation-header"><p class="auth-description">Checking donation status securely...</p></div>`;
+    container.innerHTML = `<div class="donation-header"><p class="auth-description">Сигурна проверка на статуса на дарението...</p></div>`;
   }
 
   let donation;
@@ -362,7 +362,7 @@ async function renderDonationResult(codeInput) {
   } catch (err) {
     container.innerHTML = `
       <div class="alert alert-warning">
-        <strong>Lookup unavailable:</strong> ${escapeHtml(err.message)}
+        <strong>Проверката е недостъпна:</strong> ${escapeHtml(err.message)}
       </div>
     `;
     return;
@@ -371,8 +371,8 @@ async function renderDonationResult(codeInput) {
   if (!donation?.found) {
     container.innerHTML = `
       <div class="alert alert-warning">
-        <strong>No donation found for code <code>${escapeHtml(cleanCode)}</code>.</strong>
-        <p style="margin-top: 6px;">Please double-check the access code on your donation slip or try one of the sample codes above.</p>
+        <strong>Не е намерено дарение за код <code>${escapeHtml(cleanCode)}</code>.</strong>
+        <p style="margin-top: 6px;">Моля, проверете кода за достъп от бележката за дарение или опитайте някой от примерните кодове по-горе.</p>
       </div>
     `;
     return;
@@ -383,15 +383,15 @@ async function renderDonationResult(codeInput) {
     container.innerHTML = `
       <div class="donation-header">
         <div>
-          <span class="pill pill-warning">Action Required</span>
-          <h3 style="margin: 8px 0 6px; font-size: 20px;">Please Contact Your Blood Center</h3>
+          <span class="pill pill-warning">Необходимо е действие</span>
+          <h3 style="margin: 8px 0 6px; font-size: 20px;">Моля, свържете се с вашия кръвен център</h3>
           <p class="auth-description">
-            For your privacy and medical safety, detailed laboratory results requiring follow-up are never displayed online.
-            Please contact <strong>${escapeHtml(donation.centerName)}</strong> (${escapeHtml(donation.centerCity)}) for a confidential consultation.
+            За вашата поверителност и медицинска сигурност подробни лабораторни резултати, изискващи уточнение, никога не се показват онлайн.
+            Моля, свържете се с <strong>${escapeHtml(donation.centerName)}</strong> (${escapeHtml(donation.centerCity)}) за поверителна консултация.
           </p>
           <div class="meta-list">
-            <span><strong>Donation Date:</strong> ${escapeHtml(donation.donationDate)}</span>
-            <span><strong>Center:</strong> ${escapeHtml(donation.centerCity)}</span>
+            <span><strong>Дата на даряване:</strong> ${escapeHtml(donation.donationDate)}</span>
+            <span><strong>Център:</strong> ${escapeHtml(donation.centerCity)}</span>
           </div>
         </div>
         <span class="pill pill-neutral">DIN: ${escapeHtml(donation.dinIsbt128)}</span>
@@ -414,12 +414,12 @@ async function renderDonationResult(codeInput) {
     }).join("");
 
     const simulateButton = comp.status === "Available"
-      ? `<button type="button" class="secondary-btn btn-sm" data-simulate-component="${comp.id}" data-code="${escapeHtml(donation.publicAccessCode)}">Simulate Hospital Transfusion</button>`
+      ? `<button type="button" class="secondary-btn btn-sm" data-simulate-component="${comp.id}" data-code="${escapeHtml(donation.publicAccessCode)}">Симулирай болнично преливане</button>`
       : "";
 
     const patientNotice = comp.status === "Transfused"
       ? `<div class="alert alert-success" style="margin-top: 12px;">
-           <strong>Thank you!</strong> This component was transfused${comp.transfusedAt ? ` on <strong>${escapeHtml(comp.transfusedAt)}</strong>` : ""}${comp.hospitalCity ? ` in <strong>${escapeHtml(comp.hospitalCity)}</strong>` : ""} and helped save a patient's life.
+           <strong>Благодарим Ви!</strong> Този компонент беше прелят${comp.transfusedAt ? ` на <strong>${escapeHtml(comp.transfusedAt)}</strong>` : ""}${comp.hospitalCity ? ` в <strong>${escapeHtml(comp.hospitalCity)}</strong>` : ""} и помогна за спасяването на човешки живот.
          </div>`
       : "";
 
@@ -428,7 +428,7 @@ async function renderDonationResult(codeInput) {
         <div class="component-header">
           <div>
             <strong>${escapeHtml(comp.componentType)}</strong>
-            <div class="auth-description" style="font-size: 12px;">ISBT Product: <code>${escapeHtml(comp.isbtProductCode)}</code> • ${comp.volumeMl} ml • ${escapeHtml(comp.storageTemp)}</div>
+            <div class="auth-description" style="font-size: 12px;">ISBT продукт: <code>${escapeHtml(comp.isbtProductCode)}</code> • ${comp.volumeMl} мл • ${escapeHtml(comp.storageTemp)}</div>
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             ${getStatusBadge(comp.status)}
@@ -437,8 +437,8 @@ async function renderDonationResult(codeInput) {
         </div>
         <div class="timeline">${timelineHtml}</div>
         <div class="meta-list">
-          <span><strong>Location:</strong> ${escapeHtml(comp.storageLocation)}</span>
-          <span><strong>Expires:</strong> ${escapeHtml(comp.expiresAt)}</span>
+          <span><strong>Локация:</strong> ${escapeHtml(comp.storageLocation)}</span>
+          <span><strong>Годно до:</strong> ${escapeHtml(comp.expiresAt)}</span>
         </div>
         ${patientNotice}
       </div>
@@ -446,30 +446,30 @@ async function renderDonationResult(codeInput) {
   }).join("");
 
   const smsStatusText = donation.smsOptIn
-    ? `<span class="pill pill-success">SMS Alerts Enabled</span>`
-    : `<span class="pill pill-neutral">SMS Alerts Disabled</span>`;
+    ? `<span class="pill pill-success">SMS известията са включени</span>`
+    : `<span class="pill pill-neutral">SMS известията са изключени</span>`;
 
   const phonePlaceholder = useLiveApi
-    ? "Confirm last 4 digits of your phone"
-    : `Confirm last 4 phone digits (demo: ${donation.phoneLast4})`;
+    ? "Потвърдете последните 4 цифри на телефона си"
+    : `Потвърдете последните 4 цифри (демо: ${donation.phoneLast4})`;
 
   const smsActionHtml = donation.smsOptIn
-    ? `<p class="auth-description" style="margin-top: 8px; font-size: 13px;">You are opted in to receive an anonymized SMS via Twilio when your blood is transfused and after 60 days.</p>`
+    ? `<p class="auth-description" style="margin-top: 8px; font-size: 13px;">Абонирани сте да получавате анонимен SMS чрез Twilio, когато кръвта ви бъде прелята и след 60 дни.</p>`
     : `<form id="smsOptInForm" class="sms-form" data-code="${escapeHtml(donation.publicAccessCode)}">
          <input type="text" id="phoneLast4Input" maxlength="4" pattern="[0-9]{4}" placeholder="${escapeHtml(phonePlaceholder)}" required />
-         <button type="submit" class="primary-btn btn-sm">Enable SMS Alerts</button>
+         <button type="submit" class="primary-btn btn-sm">Включи SMS известия</button>
        </form>`;
 
   container.innerHTML = `
     <div class="donation-header">
       <div>
-        <span class="pill pill-success">Verified Safe Donation</span>
-        <h3 style="margin: 8px 0 4px; font-size: 20px;">${escapeHtml(donation.donationType)} — Blood Group ${escapeHtml(donation.bloodType)}</h3>
+        <span class="pill pill-success">Потвърдено безопасно дарение</span>
+        <h3 style="margin: 8px 0 4px; font-size: 20px;">${escapeHtml(donation.donationType)} — Кръвна група ${escapeHtml(donation.bloodType)}</h3>
         <p class="auth-description">${escapeHtml(donation.centerName)}</p>
         <div class="meta-list">
-          <span><strong>Donation Date:</strong> ${escapeHtml(donation.donationDate)}</span>
-          <span><strong>Access Code:</strong> <code>${escapeHtml(donation.publicAccessCode)}</code></span>
-          <span><strong>Components:</strong> ${components.length}</span>
+          <span><strong>Дата на даряване:</strong> ${escapeHtml(donation.donationDate)}</span>
+          <span><strong>Код за достъп:</strong> <code>${escapeHtml(donation.publicAccessCode)}</code></span>
+          <span><strong>Компоненти:</strong> ${components.length}</span>
         </div>
       </div>
       <span class="pill pill-neutral">DIN: ${escapeHtml(donation.dinIsbt128)}</span>
@@ -479,11 +479,11 @@ async function renderDonationResult(codeInput) {
 
     <div class="sms-box">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <h3 style="font-size: 16px;">SMS Notification When Your Blood Helps Someone</h3>
+        <h3 style="font-size: 16px;">SMS известие, когато кръвта ви помогне на пациент</h3>
         ${smsStatusText}
       </div>
       <p class="auth-description" style="margin-top: 6px; font-size: 13px;">
-        For GDPR &amp; patient privacy, SMS messages never contain hospital wards, timestamps, or recipient identity.
+        Съгласно GDPR и лекарската тайна SMS съобщенията никога не съдържат отделения, часове или самоличност на пациента.
       </p>
       ${smsActionHtml}
     </div>
@@ -614,20 +614,20 @@ document.addEventListener("DOMContentLoaded", () => {
           });
           const result = await res.json();
           if (!res.ok || !result.ok) {
-            showToast(result.error || "Simulation disabled or unavailable.");
+            showToast(result.error || "Симулацията е изключена или недостъпна.");
             return;
           }
           await loadHomeDashboard();
           await renderDonationResult(code);
-          let toastMsg = "Component marked Transfused in Supabase!";
+          let toastMsg = "Компонентът е отбелязан като прелят в Supabase!";
           if (result.smsQueued) {
             toastMsg = result.smsDispatch?.sent > 0
-              ? "Component marked Transfused & SMS sent via Twilio!"
-              : "Component marked Transfused & SMS queued in Supabase.";
+              ? "Компонентът е отбелязан като прелят и SMS е изпратен чрез Twilio!"
+              : "Компонентът е отбелязан като прелят и SMS е добавен в опашката.";
           }
           showToast(toastMsg);
         } catch (err) {
-          showToast(err.message || "Simulation request failed.");
+          showToast(err.message || "Заявката за симулация не успя.");
         }
         return;
       }
@@ -636,7 +636,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const comp = donation?.components.find((c) => c.id === compId);
       if (comp && comp.status === "Available") {
         comp.status = "Transfused";
-        comp.storageLocation = "Dispatched";
+        comp.storageLocation = "Изпратена";
         comp.hospitalCity = donation.centerCity;
         comp.transfusedAt = new Date().toISOString().slice(0, 10);
         renderInventoryData(computeMockInventory());
@@ -644,8 +644,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         showToast(
           donation.smsOptIn
-            ? `SMS queued: "Thank you! Your ${comp.componentType} just helped a patient."`
-            : "Simulated transfusion recorded. Enable alerts below to test notifications."
+            ? `SMS в опашката: „Благодарим Ви! Вашият компонент (${comp.componentType}) току-що помогна на пациент.“`
+            : "Симулираното преливане е записано. Включете известията по-долу за тест."
         );
       }
     }
@@ -666,13 +666,13 @@ document.addEventListener("DOMContentLoaded", () => {
           });
           const result = await res.json();
           if (!res.ok || !result.ok) {
-            showToast(result.error || "Phone verification failed.");
+            showToast(result.error || "Неуспешна проверка на телефона.");
             return;
           }
           await renderDonationResult(code);
-          showToast("SMS notifications enabled in Supabase!");
+          showToast("SMS известията са включени в Supabase!");
         } catch (err) {
-          showToast(err.message || "Request failed.");
+          showToast(err.message || "Заявката не успя.");
         }
         return;
       }
@@ -681,13 +681,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!donation) return;
 
       if (last4 !== donation.phoneLast4) {
-        showToast(`Phone verification failed. (Demo hint: last 4 digits are ${donation.phoneLast4})`);
+        showToast(`Неуспешна проверка на телефона. (Демо подсказка: последните 4 цифри са ${donation.phoneLast4})`);
         return;
       }
 
       donation.smsOptIn = true;
       renderDonationResult(code);
-      showToast("SMS notifications enabled for this donation!");
+      showToast("SMS известията са включени за това дарение!");
     }
   });
 
