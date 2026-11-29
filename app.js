@@ -575,14 +575,6 @@ document.addEventListener("DOMContentLoaded", () => {
   setupNavigation();
   loadHomeDashboard();
 
-  document.getElementById("heroLookupForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const code = document.getElementById("heroCodeInput").value.trim();
-    document.getElementById("checkCodeInput").value = code;
-    document.getElementById("check").scrollIntoView({ behavior: "smooth" });
-    renderDonationResult(code);
-  });
-
   document.getElementById("checkLookupForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const code = document.getElementById("checkCodeInput").value;
