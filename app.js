@@ -207,7 +207,7 @@ function computeMockInventory() {
 function updateSelectedBloodDisplay(bloodType) {
   selectedBloodType = bloodType;
   const count = Number(currentInventory?.countsByType?.[bloodType] || 0);
-  const unitLabel = `${count} ${count === 1 ? "unit" : "units"} available in banks`;
+  const unitLabel = `${count} ${count === 1 ? "единица" : "единици"} в наличност`;
 
   const heroType = document.getElementById("heroSelectedType");
   const heroUnits = document.getElementById("heroSelectedUnits");
@@ -216,7 +216,7 @@ function updateSelectedBloodDisplay(bloodType) {
 
   const feedback = document.getElementById("bloodFeedback");
   if (feedback) {
-    feedback.textContent = `Selected ${bloodType} (${unitLabel}). All blood groups can make a difference.`;
+    feedback.textContent = `Избрана е ${bloodType} (${unitLabel}). Всяка кръвна група може да помогне.`;
   }
 
   document.querySelectorAll("#bloodGrid button").forEach((btn) => {
@@ -235,29 +235,29 @@ function renderInventoryData(inventory) {
     return `
       <button type="button" class="${isSelected}" data-blood="${type}">
         <span>${type}</span>
-        <small>${count} ${count === 1 ? "unit" : "units"}</small>
+        <small>${count} ${count === 1 ? "ед." : "ед."}</small>
       </button>
     `;
   }).join("");
 
   updateSelectedBloodDisplay(selectedBloodType);
 
-  const donationWord = stats.trackedDonations === 1 ? "donation" : "donations";
-  const unitWord = stats.availableComponents === 1 ? "unit" : "units";
-  const patientWord = stats.transfusedComponents === 1 ? "patient" : "patients";
+  const donationWord = stats.trackedDonations === 1 ? "проследено дарение" : "проследени дарения";
+  const unitWord = stats.availableComponents === 1 ? "единица в центровете" : "единици в центровете";
+  const patientWord = stats.transfusedComponents === 1 ? "подпомогнат пациент" : "подпомогнати пациенти";
 
   document.getElementById("homeStats").innerHTML = `
     <div>
-      <h2>${stats.trackedDonations} tracked ${donationWord}</h2>
-      <p>Every unit carries a unique ISBT 128 code</p>
+      <h2>${stats.trackedDonations} ${donationWord}</h2>
+      <p>Всяка единица носи уникален ISBT 128 код</p>
     </div>
     <div>
-      <h2>${stats.availableComponents} ${unitWord} in banks</h2>
-      <p>${stats.totalComponents} total components processed &amp; screened</p>
+      <h2>${stats.availableComponents} ${unitWord}</h2>
+      <p>Общо ${stats.totalComponents} обработени и изследвани компонента</p>
     </div>
     <div>
-      <h2>${stats.transfusedComponents} ${patientWord} helped</h2>
-      <p>Your first step can mean everything</p>
+      <h2>${stats.transfusedComponents} ${patientWord}</h2>
+      <p>Вашата първа стъпка може да означава всичко</p>
     </div>
   `;
 }
@@ -497,26 +497,26 @@ function calculateEligibility({ isFirstTime, lastDateStr, sex, hbValue }) {
 
   if (hbValue && hbValue < minHb) {
     output.innerHTML = `
-      <span class="pill pill-warning">Temporary Deferral Recommended</span>
-      <h3>Hemoglobin Below Minimum</h3>
-      <p class="auth-description">Your entered hemoglobin (<strong>${hbValue} g/L</strong>) is below the required minimum of <strong>${minHb} g/L</strong> for ${sex === "F" ? "females" : "males"}.</p>
+      <span class="pill pill-warning">Препоръчва се временно отлагане</span>
+      <h3>Хемоглобин под минимума</h3>
+      <p class="auth-description">Въведеният хемоглобин (<strong>${hbValue} g/L</strong>) е под изискуемия минимум от <strong>${minHb} g/L</strong> за ${sex === "F" ? "жени" : "мъже"}.</p>
     `;
     return;
   }
 
   if (isFirstTime) {
     output.innerHTML = `
-      <span class="pill pill-success">Eligible Today</span>
-      <h3>Welcome, First-Time Donor!</h3>
-      <p class="auth-description">Assuming you meet general health criteria (age 18–65, weight ≥ 50 kg, min ${minHb} g/L Hb), you can donate today at your nearest center.</p>
+      <span class="pill pill-success">Можете да дарите днес</span>
+      <h3>Добре дошли, нов кръводарител!</h3>
+      <p class="auth-description">Ако отговаряте на общите здравни критерии (възраст 18–65 г., тегло ≥ 50 кг, мин. ${minHb} g/L Hb), можете да дарите днес в най-близкия център.</p>
     `;
     return;
   }
 
   if (!lastDateStr) {
     output.innerHTML = `
-      <span class="pill pill-warning">Missing Date</span>
-      <p class="auth-description" style="margin-top: 10px;">Please select your last donation date or click <em>"First-time donor"</em>.</p>
+      <span class="pill pill-warning">Липсва дата</span>
+      <p class="auth-description" style="margin-top: 10px;">Моля, изберете датата на последното си даряване или натиснете <em>„Дарявам за първи път“</em>.</p>
     `;
     return;
   }
@@ -533,24 +533,24 @@ function calculateEligibility({ isFirstTime, lastDateStr, sex, hbValue }) {
 
   if (diffDays < 0) {
     output.innerHTML = `
-      <span class="pill pill-warning">Invalid Date</span>
-      <p class="auth-description" style="margin-top: 10px;">The last donation date cannot be in the future.</p>
+      <span class="pill pill-warning">Невалидна дата</span>
+      <p class="auth-description" style="margin-top: 10px;">Датата на последното даряване не може да бъде в бъдещето.</p>
     `;
     return;
   }
 
   if (remaining <= 0) {
     output.innerHTML = `
-      <span class="pill pill-success">Eligible Today</span>
-      <h3>60-Day Interval Completed</h3>
-      <p class="auth-description">It has been <strong>${diffDays} days</strong> since your last whole blood donation (${lastDateStr}). You are eligible to donate again!</p>
+      <span class="pill pill-success">Можете да дарите днес</span>
+      <h3>60-дневният интервал е изминал</h3>
+      <p class="auth-description">Изминали са <strong>${diffDays} дни</strong> от последното ви даряване на пълна кръв (${lastDateStr}). Можете да дарите отново!</p>
     `;
   } else {
     const formattedNext = nextEligible.toISOString().slice(0, 10);
     output.innerHTML = `
-      <span class="pill pill-danger">${remaining} Days Remaining</span>
-      <h3>Next Eligible Date: ${formattedNext}</h3>
-      <p class="auth-description">Bulgarian law requires at least <strong>60 days</strong> between whole blood donations (${diffDays}/60 days completed).</p>
+      <span class="pill pill-danger">Остават ${remaining} дни</span>
+      <h3>Следваща възможна дата: ${formattedNext}</h3>
+      <p class="auth-description">Българското законодателство изисква поне <strong>60 дни</strong> между даряванията на пълна кръв (изминали ${diffDays}/60 дни).</p>
     `;
   }
 }
