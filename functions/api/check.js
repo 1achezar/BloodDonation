@@ -1,6 +1,6 @@
 import {
   callSupabaseRpc,
-  checkRateLimit,
+  checkDistributedRateLimit,
   getClientIp,
   jsonResponse,
   verifyTurnstileIfConfigured
@@ -8,7 +8,7 @@ import {
 
 export async function onRequestPost({ request, env }) {
   const ip = getClientIp(request);
-  if (!checkRateLimit(`check:${ip}`, 15, 60_000)) {
+  if (!(await checkDistributedRateLimit(env, `check:${ip}`, 15, 60_000))) {
     return jsonResponse({ error: "Too many lookup attempts. Please wait a minute." }, 429);
   }
 

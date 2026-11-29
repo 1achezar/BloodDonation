@@ -402,3 +402,53 @@ GRANT EXECUTE ON FUNCTION public.run_60day_reminders() TO service_role;
 GRANT EXECUTE ON FUNCTION public.claim_pending_sms(INTEGER) TO service_role;
 GRANT EXECUTE ON FUNCTION public.mark_sms_status(INTEGER, TEXT, TEXT) TO service_role;
 GRANT EXECUTE ON FUNCTION ncth.fn_queue_60day_reminders() TO service_role;
+
+-- 5. Distributed Rate Limiting / Brute-Force Protection
+CREATE TABLE IF NOT EXISTS ncth.rate_limits (
+    bucket_key TEXT PRIMARY KEY,
+    attempts INTEGER NOT NULL DEFAULT 1,
+    window_start TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE ncth.rate_limits ENABLE ROW LEVEL SECURITY;
+
+CREATE OR REPLACE FUNCTION public.check_rate_limit(
+    p_key TEXT,
+    p_max_requests INTEGER,
+    p_window_seconds INTEGER
+)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ncth, public
+AS $$
+DECLARE
+    v_attempts INTEGER;
+BEGIN
+    IF random() < 0.02 THEN
+        DELETE FROM ncth.rate_limits
+        WHERE window_start < NOW() - INTERVAL '1 day';
+    END IF;
+
+    INSERT INTO ncth.rate_limits (bucket_key, attempts, window_start)
+    VALUES (p_key, 1, NOW())
+    ON CONFLICT (bucket_key) DO UPDATE
+    SET
+        attempts = CASE
+            WHEN ncth.rate_limits.window_start + make_interval(secs => p_window_seconds) <= NOW()
+            THEN 1
+            ELSE ncth.rate_limits.attempts + 1
+        END,
+        window_start = CASE
+            WHEN ncth.rate_limits.window_start + make_interval(secs => p_window_seconds) <= NOW()
+            THEN NOW()
+            ELSE ncth.rate_limits.window_start
+        END
+    RETURNING attempts INTO v_attempts;
+
+    RETURN v_attempts <= p_max_requests;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.check_rate_limit(TEXT, INTEGER, INTEGER) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.check_rate_limit(TEXT, INTEGER, INTEGER) TO service_role;

@@ -94,3 +94,21 @@ export async function callSupabaseRpc(env, rpcName, payload = {}) {
 
   return res.json();
 }
+
+export async function checkDistributedRateLimit(env, key, maxRequests, windowMs) {
+  if (!checkRateLimit(key, maxRequests, windowMs)) {
+    return false;
+  }
+
+  try {
+    const allowed = await callSupabaseRpc(env, "check_rate_limit", {
+      p_key: key,
+      p_max_requests: maxRequests,
+      p_window_seconds: Math.max(1, Math.ceil(windowMs / 1000))
+    });
+    return Boolean(allowed);
+  } catch (err) {
+    console.error("Distributed rate limit check failed, falling back to isolate limit:", err);
+    return true;
+  }
+}

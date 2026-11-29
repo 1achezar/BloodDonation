@@ -1,6 +1,6 @@
 import {
   callSupabaseRpc,
-  checkRateLimit,
+  checkDistributedRateLimit,
   getClientIp,
   jsonResponse
 } from "../_lib/supabase.js";
@@ -12,7 +12,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const ip = getClientIp(request);
-  if (!checkRateLimit(`sim:${ip}`, 10, 60_000)) {
+  if (!(await checkDistributedRateLimit(env, `sim:${ip}`, 10, 60_000))) {
     return jsonResponse({ ok: false, error: "Rate limit exceeded." }, 429);
   }
 

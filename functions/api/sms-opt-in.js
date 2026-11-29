@@ -1,13 +1,13 @@
 import {
   callSupabaseRpc,
-  checkRateLimit,
+  checkDistributedRateLimit,
   getClientIp,
   jsonResponse
 } from "../_lib/supabase.js";
 
 export async function onRequestPost({ request, env }) {
   const ip = getClientIp(request);
-  if (!checkRateLimit(`sms:${ip}`, 5, 10 * 60_000)) {
+  if (!(await checkDistributedRateLimit(env, `sms:ip:${ip}`, 5, 10 * 60_000))) {
     return jsonResponse({ error: "Too many verification attempts. Try again later." }, 429);
   }
 
@@ -23,6 +23,10 @@ export async function onRequestPost({ request, env }) {
 
   if (!code || !/^[0-9]{4}$/.test(phoneLast4)) {
     return jsonResponse({ ok: false, error: "Valid access code and last 4 phone digits required." }, 400);
+  }
+
+  if (!(await checkDistributedRateLimit(env, `sms:code:${code.toUpperCase()}`, 5, 15 * 60_000))) {
+    return jsonResponse({ ok: false, error: "Too many verification attempts for this code. Try again later." }, 429);
   }
 
   try {
