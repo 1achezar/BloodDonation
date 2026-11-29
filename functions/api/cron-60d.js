@@ -1,4 +1,4 @@
-import { callSupabaseRpc, jsonResponse } from "../_lib/supabase.js";
+import { callSupabaseRpc, jsonResponse, timingSafeEqualStr } from "../_lib/supabase.js";
 import { dispatchPendingSms } from "../_lib/twilio.js";
 
 export async function onRequestPost({ request, env }) {
@@ -7,7 +7,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const authHeader = request.headers.get("Authorization") || "";
-  if (authHeader !== `Bearer ${env.CRON_SECRET}`) {
+  if (!timingSafeEqualStr(authHeader, `Bearer ${env.CRON_SECRET}`)) {
     return jsonResponse({ error: "Unauthorized." }, 401);
   }
 
@@ -16,6 +16,7 @@ export async function onRequestPost({ request, env }) {
     const smsDispatch = await dispatchPendingSms(env, 25);
     return jsonResponse({ ok: true, queuedCount, smsDispatch }, 200);
   } catch (err) {
-    return jsonResponse({ ok: false, error: err.message }, 500);
+    console.error("cron-60d error:", err);
+    return jsonResponse({ ok: false, error: "Cron job failed." }, 500);
   }
 }

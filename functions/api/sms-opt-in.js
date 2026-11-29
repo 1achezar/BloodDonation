@@ -32,6 +32,7 @@ export async function onRequestPost({ request, env }) {
     });
     return jsonResponse(result, result.ok ? 200 : 400);
   } catch (err) {
-    return jsonResponse({ ok: false, error: "SMS opt-in unavailable.", details: err.message }, 503);
+    console.error("sms-opt-in error:", err);
+    return jsonResponse({ ok: false, error: "SMS opt-in unavailable." }, 503);
   }
 }

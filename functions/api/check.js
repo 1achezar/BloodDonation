@@ -33,6 +33,7 @@ export async function onRequestPost({ request, env }) {
     const data = await callSupabaseRpc(env, "check_donation_by_code", { p_code: code });
     return jsonResponse(data, 200);
   } catch (err) {
-    return jsonResponse({ error: "Lookup service unavailable.", details: err.message }, 503);
+    console.error("check error:", err);
+    return jsonResponse({ error: "Lookup service unavailable." }, 503);
   }
 }

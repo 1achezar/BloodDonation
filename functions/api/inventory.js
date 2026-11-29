@@ -5,6 +5,7 @@ export async function onRequestGet({ env }) {
     const data = await callSupabaseRpc(env, "get_public_inventory");
     return jsonResponse(data, 200);
   } catch (err) {
-    return jsonResponse({ error: "Backend not configured", details: err.message }, 503);
+    console.error("inventory error:", err);
+    return jsonResponse({ error: "Backend not configured" }, 503);
   }
 }

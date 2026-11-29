@@ -18,6 +18,11 @@ export function getClientIp(request) {
 
 export function checkRateLimit(key, maxRequests, windowMs) {
   const now = Date.now();
+  if (rateBuckets.size > 500) {
+    for (const [k, v] of rateBuckets) {
+      if (now > v.resetAt) rateBuckets.delete(k);
+    }
+  }
   const entry = rateBuckets.get(key);
   if (!entry || now > entry.resetAt) {
     rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
@@ -28,6 +33,18 @@ export function checkRateLimit(key, maxRequests, windowMs) {
   }
   entry.count += 1;
   return true;
+}
+
+export function timingSafeEqualStr(a, b) {
+  const enc = new TextEncoder();
+  const bufA = enc.encode(String(a ?? ""));
+  const bufB = enc.encode(String(b ?? ""));
+  if (bufA.byteLength !== bufB.byteLength) return false;
+  let diff = 0;
+  for (let i = 0; i < bufA.byteLength; i++) {
+    diff |= bufA[i] ^ bufB[i];
+  }
+  return diff === 0;
 }
 
 export async function verifyTurnstileIfConfigured(env, token, ip) {

@@ -37,6 +37,7 @@ export async function onRequestPost({ request, env }) {
     const smsDispatch = result?.smsQueued ? await dispatchPendingSms(env, 5) : null;
     return jsonResponse({ ...result, smsDispatch }, result.ok ? 200 : 400);
   } catch (err) {
-    return jsonResponse({ ok: false, error: "Simulation unavailable.", details: err.message }, 503);
+    console.error("simulate-transfusion error:", err);
+    return jsonResponse({ ok: false, error: "Simulation unavailable." }, 503);
   }
 }
