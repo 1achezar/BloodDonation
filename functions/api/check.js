@@ -2,8 +2,7 @@ import {
   callSupabaseRpc,
   checkDistributedRateLimit,
   getClientIp,
-  jsonResponse,
-  verifyTurnstileIfConfigured
+  jsonResponse
 } from "../_lib/supabase.js";
 
 export async function onRequestPost({ request, env }) {
@@ -22,11 +21,6 @@ export async function onRequestPost({ request, env }) {
   const code = String(body?.code || "").trim();
   if (!code || code.length > 32) {
     return jsonResponse({ error: "Invalid access code." }, 400);
-  }
-
-  const turnstileOk = await verifyTurnstileIfConfigured(env, body?.turnstileToken, ip);
-  if (!turnstileOk) {
-    return jsonResponse({ error: "Bot verification failed." }, 403);
   }
 
   try {

@@ -47,23 +47,6 @@ export function timingSafeEqualStr(a, b) {
   return diff === 0;
 }
 
-export async function verifyTurnstileIfConfigured(env, token, ip) {
-  if (!env.TURNSTILE_SECRET_KEY) return true;
-  if (!token) return false;
-
-  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      secret: env.TURNSTILE_SECRET_KEY,
-      response: token,
-      remoteip: ip
-    })
-  });
-  const outcome = await res.json();
-  return Boolean(outcome?.success);
-}
-
 export async function callSupabaseRpc(env, rpcName, payload = {}) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("Supabase environment variables are not configured.");

@@ -10,7 +10,5 @@ TWILIO_FROM_NUMBER=+1XXXXXXXXXX
 # Keep "true" while testing synthetic seed numbers (+359888111001)
 SMS_DRY_RUN=true
 
-# Optional: set to enforce Cloudflare Turnstile CAPTCHA on lookups
-# TURNSTILE_SECRET_KEY=YOUR_TURNSTILE_SECRET
 # Secret bearer token used by .github/workflows/daily-sms.yml to call POST /api/cron-60d
 # CRON_SECRET=YOUR_RANDOM_CRON_SECRET
