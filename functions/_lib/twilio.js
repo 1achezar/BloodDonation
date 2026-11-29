@@ -70,33 +70,38 @@ export async function dispatchPendingSms(env, limit = 10) {
   let failed = 0;
   const items = [];
 
-  for (const row of rows) {
+  const recordStatus = async (id, status, error) => {
     try {
-      const delivery = await sendViaTwilio(env, row.phone, row.message);
-      if (delivery.dryRun) {
-        await callSupabaseRpc(env, "mark_sms_status", {
-          p_id: row.id,
-          p_status: "Pending",
-          p_error: delivery.reason
-        });
-        items.push({ id: row.id, status: "DryRun", reason: delivery.reason });
-      } else {
-        await callSupabaseRpc(env, "mark_sms_status", {
-          p_id: row.id,
-          p_status: "Sent",
-          p_error: null
-        });
-        sent += 1;
-        items.push({ id: row.id, status: "Sent" });
-      }
+      await callSupabaseRpc(env, "mark_sms_status", {
+        p_id: id,
+        p_status: status,
+        p_error: error
+      });
+      return null;
+    } catch (err) {
+      console.error(`mark_sms_status(${id}, ${status}) failed:`, err);
+      return err.message;
+    }
+  };
+
+  for (const row of rows) {
+    let delivery;
+    try {
+      delivery = await sendViaTwilio(env, row.phone, row.message);
     } catch (err) {
       failed += 1;
-      await callSupabaseRpc(env, "mark_sms_status", {
-        p_id: row.id,
-        p_status: "Failed",
-        p_error: err.message
-      });
-      items.push({ id: row.id, status: "Failed", error: err.message });
+      const markError = await recordStatus(row.id, "Failed", err.message);
+      items.push({ id: row.id, status: "Failed", error: err.message, ...(markError && { markError }) });
+      continue;
+    }
+
+    if (delivery.dryRun) {
+      const markError = await recordStatus(row.id, "Pending", delivery.reason);
+      items.push({ id: row.id, status: "DryRun", reason: delivery.reason, ...(markError && { markError }) });
+    } else {
+      sent += 1;
+      const markError = await recordStatus(row.id, "Sent", null);
+      items.push({ id: row.id, status: "Sent", ...(markError && { markError }) });
     }
   }
 

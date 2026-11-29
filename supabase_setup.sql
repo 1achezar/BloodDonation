@@ -18,6 +18,9 @@ ALTER TABLE ncth.sms_notifications
     ADD COLUMN IF NOT EXISTS last_error TEXT;
 
 ALTER TABLE ncth.sms_notifications
+    ADD COLUMN IF NOT EXISTS claimed_at TIMESTAMPTZ;
+
+ALTER TABLE ncth.sms_notifications
     DROP CONSTRAINT IF EXISTS sms_notifications_status_check;
 
 ALTER TABLE ncth.sms_notifications
@@ -346,12 +349,17 @@ BEGIN
         SELECT s.id
         FROM ncth.sms_notifications s
         WHERE s.status = 'Pending'
+           OR (
+               s.status = 'Processing'
+               AND (s.claimed_at IS NULL OR s.claimed_at < NOW() - INTERVAL '10 minutes')
+           )
         ORDER BY s.created_at ASC
         LIMIT GREATEST(1, LEAST(COALESCE(p_limit, 10), 50))
         FOR UPDATE SKIP LOCKED
     )
     UPDATE ncth.sms_notifications s
-    SET status = 'Processing'
+    SET status = 'Processing',
+        claimed_at = NOW()
     FROM picked
     WHERE s.id = picked.id
     RETURNING s.id, s.phone, s.message, s.notification_type;
