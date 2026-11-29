@@ -460,7 +460,14 @@ BEGIN
                 v_donor.phone,
                 'Thank you! A blood component from your donation was just used to help a patient.'
             )
-            ON CONFLICT (component_id) DO NOTHING;
+            ON CONFLICT (component_id) DO UPDATE
+            SET status = 'Pending',
+                phone = EXCLUDED.phone,
+                message = EXCLUDED.message,
+                last_error = NULL,
+                created_at = NOW(),
+                sent_at = NULL
+            WHERE ncth.sms_notifications.status <> 'Sent';
         END IF;
     END IF;
     RETURN NEW;
