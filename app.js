@@ -209,11 +209,15 @@ function updateSelectedBloodDisplay(bloodType) {
   const count = Number(currentInventory?.countsByType?.[bloodType] || 0);
   const unitLabel = `${count} ${count === 1 ? "unit" : "units"} available in banks`;
 
-  document.getElementById("heroSelectedType").textContent = bloodType;
-  document.getElementById("heroSelectedUnits").textContent = unitLabel;
+  const heroType = document.getElementById("heroSelectedType");
+  const heroUnits = document.getElementById("heroSelectedUnits");
+  if (heroType) heroType.textContent = bloodType;
+  if (heroUnits) heroUnits.textContent = unitLabel;
 
-  document.getElementById("bloodFeedback").textContent =
-    `Selected ${bloodType} (${unitLabel}). All blood groups can make a difference.`;
+  const feedback = document.getElementById("bloodFeedback");
+  if (feedback) {
+    feedback.textContent = `Selected ${bloodType} (${unitLabel}). All blood groups can make a difference.`;
+  }
 
   document.querySelectorAll("#bloodGrid button").forEach((btn) => {
     btn.classList.toggle("selected", btn.dataset.blood === bloodType);

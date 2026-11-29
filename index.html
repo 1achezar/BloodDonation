@@ -48,13 +48,15 @@
         </div>
 
         <div class="hero-image">
-          <div class="donor-card">
+          <div class="donor-card donor-card-grid">
             <h3>КАПКА</h3>
             <small>НАЛИЧНОСТИ В КРЪВНИТЕ ЦЕНТРОВЕ</small>
-            <div class="blood-type" id="heroSelectedType">O+</div>
-            <p class="donor-card-units" id="heroSelectedUnits">Зареждане на наличностите...</p>
+            <div class="blood-grid hero-blood-grid" id="bloodGrid"></div>
+            <p id="bloodFeedback" class="blood-feedback hero-blood-feedback">
+              Избрана е O+. Всяка кръвна група може да помогне.
+            </p>
             <hr />
-            <h3 style="margin-top: 14px;">Всяка група е важна.</h3>
+            <h3 style="margin-top: 12px;">Всяка група е важна.</h3>
             <small>ВАШАТА МОЖЕ ДА ПРОМЕНИ НЕЩО.</small>
           </div>
           <div class="image-caption">
@@ -133,27 +135,6 @@
           <span>03</span>
           <h3>Проследявайте и получавайте известия</h3>
           <p>Watch your components move to hospitals and receive an anonymized SMS via Twilio when your blood helps a patient.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== INTERACTIVE BLOOD STOCK SECTION ==================== -->
-    <section class="blood-section" id="stock">
-      <div class="blood-content">
-        <div>
-          <p class="upper-text">ВАШЕТО МЯСТО Е ТУК</p>
-          <h2>Различни групи. <br />Еднакъв шанс да помогнете.</h2>
-          <p>
-            Изберете кръвна група, за да видите наличните в момента кръвни единици в центровете. Не е нужно да знаете групата си преди първото посещение — екипът ни ще я установи безплатно.
-          </p>
-          <a class="primary-btn inline-btn" href="#benefits">Проверете дали са изминали 60 дни →</a>
-        </div>
-
-        <div>
-          <div class="blood-grid" id="bloodGrid"></div>
-          <p id="bloodFeedback" class="blood-feedback">
-            Избрана е O+. Всяка кръвна група може да помогне.
-          </p>
         </div>
       </div>
     </section>
@@ -262,7 +243,7 @@
         </div>
         <div>
           <b>Кръводарители</b>
-          <a href="#stock">Наличности от кръв</a>
+          <a href="#home">Наличности от кръв</a>
           <a href="#benefits">Ползи и правило за 60 дни</a>
         </div>
       </div>

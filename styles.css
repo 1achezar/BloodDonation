@@ -365,6 +365,35 @@ nav a.active {
   border-top: 1px solid rgba(255, 255, 255, 0.3);
 }
 
+.donor-card-grid {
+  width: 88%;
+  padding: 22px;
+}
+
+.hero-blood-grid {
+  margin: 14px 0 10px;
+  gap: 8px;
+}
+
+.hero-blood-grid button {
+  height: 62px;
+  font-size: 19px;
+}
+
+.hero-blood-grid button.selected {
+  background: var(--wine);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #fff;
+}
+
+.hero-blood-feedback {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  margin: 0 0 12px;
+}
+
 .image-caption {
   position: absolute;
   bottom: 12px;
