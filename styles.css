@@ -264,35 +264,6 @@ nav a.active {
   font-size: 15px;
 }
 
-.hero-lookup {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-
-.hero-lookup input {
-  flex: 1 1 250px;
-  padding: 13px 14px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: #fff;
-  color: var(--text);
-  font-size: 14px;
-}
-
-.hero-lookup input:focus {
-  outline: 2px solid var(--pink);
-  border-color: var(--red);
-}
-
-.hero-buttons {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-
 .text-btn {
   font-size: 12px;
   font-weight: 700;
@@ -344,20 +315,6 @@ nav a.active {
   font-size: 9px;
   letter-spacing: 0.06em;
   opacity: 0.9;
-}
-
-.blood-type {
-  font-size: 86px;
-  font-weight: 800;
-  line-height: 1;
-  margin: 14px 0 4px;
-}
-
-.donor-card-units {
-  font-size: 12px;
-  font-weight: 600;
-  opacity: 0.95;
-  margin-bottom: 14px;
 }
 
 .donor-card hr {
@@ -670,33 +627,7 @@ nav a.active {
   color: var(--muted);
 }
 
-/* BLOOD TYPES PINK SECTION */
-.blood-section {
-  padding: 20px 6% 45px;
-}
-
-.blood-content {
-  background: var(--pink);
-  padding: 34px;
-  border-radius: 15px;
-  display: grid;
-  grid-template-columns: 1.25fr 0.95fr;
-  align-items: center;
-  gap: 30px;
-}
-
-.blood-content h2 {
-  font-size: 28px;
-  margin-bottom: 12px;
-}
-
-.blood-content p {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.65;
-  margin-bottom: 18px;
-}
-
+/* BLOOD TYPES GRID */
 .blood-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -736,14 +667,6 @@ nav a.active {
 
 .blood-grid button.selected small {
   color: rgba(255, 255, 255, 0.9);
-}
-
-.blood-content .blood-feedback {
-  text-align: center;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--wine);
-  margin: 12px 0 0;
 }
 
 /* BENEFITS & CALCULATOR */
@@ -1026,7 +949,6 @@ footer {
   }
 
   .hero-content,
-  .blood-content,
   .calculator-card .calc-grid {
     grid-template-columns: 1fr;
     gap: 28px;

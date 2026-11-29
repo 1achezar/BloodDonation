@@ -250,11 +250,6 @@ function updateSelectedBloodDisplay(bloodType) {
   const count = Number(currentInventory?.countsByType?.[bloodType] || 0);
   const unitLabel = `${count} ${count === 1 ? "единица" : "единици"} в наличност`;
 
-  const heroType = document.getElementById("heroSelectedType");
-  const heroUnits = document.getElementById("heroSelectedUnits");
-  if (heroType) heroType.textContent = bloodType;
-  if (heroUnits) heroUnits.textContent = unitLabel;
-
   const feedback = document.getElementById("bloodFeedback");
   if (feedback) {
     feedback.textContent = `Избрана е ${bloodType} (${unitLabel}). Всяка кръвна група може да помогне.`;
