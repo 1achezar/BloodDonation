@@ -130,6 +130,7 @@ const ALL_BLOOD_TYPES = ["A+", "B-", "O+", "AB-", "A-", "B+", "O-", "AB+"];
 const BG_LABELS = {
   "Whole Blood (450 ml)": "Пълна кръв (450 мл)",
   "Double Red Cells": "Двойни еритроцити",
+  "Plateletpheresis": "Тромбоцитафереза",
   "Apheresis Platelets": "Аферезни тромбоцити",
   "Apheresis Plasma": "Аферезна плазма",
   "Leukoreduced Red Blood Cells (RBC-LR)": "Обезлевкоцитени червени кръвни клетки",
@@ -138,6 +139,10 @@ const BG_LABELS = {
   "Apheresis Platelets (PLT-Aph)": "Аферезни тромбоцити",
   "Cryoprecipitate (CRYO)": "Криопреципитат",
   "National Center of Transfusion Hematology (NCTH)": "Национален център по трансфузионна хематология (НЦТХ)",
+  "Regional Center of Transfusion Hematology - Plovdiv": "Районен център по трансфузионна хематология – Пловдив",
+  "Regional Center of Transfusion Hematology - Varna": "Районен център по трансфузионна хематология – Варна",
+  "Regional Center of Transfusion Hematology - Pleven": "Районен център по трансфузионна хематология – Плевен",
+  "Hospital Blood Bank - UMHAT Burgas": "Болнична кръвна банка – УМБАЛ Бургас",
   "Blood Bank - Refrigerator A2": "Кръвна банка – Хладилник A2",
   "Fridge-1 / Shelf A": "Хладилник 1 / Рафт A",
   "Fridge-1 / Shelf B": "Хладилник 1 / Рафт B",
@@ -145,13 +150,16 @@ const BG_LABELS = {
   "Blood Bank": "Кръвна банка",
   "Dispatched": "Изпратена",
   "Quarantine": "Карантина",
+  "Quarantine-Discard": "Карантина / Бракувана",
   "Sofia": "София",
   "Plovdiv": "Пловдив",
   "Varna": "Варна",
   "Pleven": "Плевен",
+  "Burgas": "Бургас",
   "Stara Zagora": "Стара Загора",
   "+2°C to +6°C": "+2°C до +6°C",
   "-25°C or below": "-25°C или по-ниска",
+  "+20°C to +24°C": "+20°C до +24°C",
   "+20°C to +24°C (Agitated)": "+20°C до +24°C (Разклащане)"
 };
 
