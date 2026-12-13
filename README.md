@@ -1,6 +1,8 @@
-# Blood Donation
+# Blood Donation (Капка)
 
-**Blood Donation** is a full-stack database and web application modeled 1:1 after the transfusion hematology workflow in Bulgaria (NCTH / RCTH / Hospital Blood Banks), built on **Supabase (PostgreSQL)** + **Cloudflare Pages & Workers** + **Twilio SMS**, with a graceful offline mock fallback.
+**Live Demo:** [https://blood-donation-6wf.pages.dev](https://blood-donation-6wf.pages.dev)
+
+**Blood Donation (Капка)** is a full-stack database and web application modeled 1:1 after the transfusion hematology workflow in Bulgaria (NCTH / RCTH / Hospital Blood Banks), built on **Supabase (PostgreSQL)** + **Cloudflare Pages & Workers** + **Twilio SMS** + **GitHub Actions**, with a graceful offline mock fallback.
 
 > **Disclaimer:** The real national blood registry schema is restricted and not publicly available. This project models publicly documented Bulgarian regulations and the international **ISBT 128** standard using 100% synthetic data.
 
@@ -11,12 +13,12 @@
   - **Transfusion Alert:** Marking a component `Transfused` queues an anonymized SMS in `ncth.sms_notifications` and dispatches it via Twilio.
   - **60-Day Eligibility Reminder:** Daily GitHub Actions cron ([.github/workflows/daily-sms.yml](.github/workflows/daily-sms.yml)) calls `POST /api/cron-60d` to queue and dispatch reminders for eligible donors.
 - **Interactive Web Portal (`index.html`):**
-  - **Home:** Quick donation code lookup and live anonymized blood stock barometer by ABO/RhD group.
+  - **Home:** Live anonymized blood stock barometer by ABO/RhD group and quick overview.
   - **Check Donation:** 5-step component lifecycle tracker (`Collected` → `Lab Testing` → `In Blood Bank` → `Sent to Hospital` → `Helped a Patient`), privacy-safe handling of abnormal results, and SMS notification opt-in.
   - **Donor Benefits:** Health & legal benefits (including the 2-day paid leave under Bulgarian law) and an interactive 60-day eligibility calculator.
 
 ## Project Structure
-- [index.html](index.html) — Web portal (Home, Check Donation, Benefits)
+- [index.html](index.html) — Web portal (Home, Check Donation, How It Works, Benefits)
 - [styles.css](styles.css) — Responsive UI styling
 - [app.js](app.js) — Frontend app (auto-switches between `/api/*` on Cloudflare Pages and local mock data offline)
 - [functions/_lib/supabase.js](functions/_lib/supabase.js) — Shared Cloudflare Worker helpers (rate limiting, Turnstile, Supabase RPC client)
@@ -49,7 +51,7 @@
    - *(Optional for daily 60-day cron)* `CRON_SECRET` = random bearer secret (add the same secret as `CRON_SECRET` in GitHub repo **Settings → Secrets and variables → Actions**)
 
 ### 3. Local Offline Preview (No Setup Needed)
-Double-click `index.html` in any browser to test with the built-in mock dataset:
+Open [the live demo](https://blood-donation-6wf.pages.dev) or double-click `index.html` in any browser to test with the built-in mock dataset:
 - `NCTH-9912-AX71-883K` — Available in Blood Bank (`O+` RBC-LR & FFP)
 - `NCTH-7741-KP09-441M` — Transfused (`A-` RBC-LR)
 - `NCTH-5530-MN44-219Q` — Available Apheresis Platelets (`B+`)
