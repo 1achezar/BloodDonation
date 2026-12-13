@@ -1,5 +1,7 @@
 # Blood Donation (Капка)
 
+> 🏆 **4th Place — LiberHack (2nd Edition, 2026)**
+
 **Live Demo:** [https://blood-donation-6wf.pages.dev](https://blood-donation-6wf.pages.dev)
 
 **Blood Donation (Капка)** is a full-stack database and web application modeled 1:1 after the transfusion hematology workflow in Bulgaria (NCTH / RCTH / Hospital Blood Banks), built on **Supabase (PostgreSQL)** + **Cloudflare Pages & Workers** + **Twilio SMS** + **GitHub Actions**, with a graceful offline mock fallback.
